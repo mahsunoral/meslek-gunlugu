@@ -1,0 +1,5 @@
+target/
+.idea/
+*.iml
+yuklemeler/
+tasarim-css/node_modules/

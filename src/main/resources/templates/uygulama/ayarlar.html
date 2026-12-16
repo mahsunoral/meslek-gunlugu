@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas('Ayarlar')}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen">
+<header th:replace="~{uygulama/parcalar :: mobilUst}"></header>
+<div class="sayfa min-h-screen">
+    <th:block th:replace="~{uygulama/parcalar :: kenar('ayarlar')}"></th:block>
+
+    <main class="flex-1 min-w-0 max-w-3xl xl:max-w-[960px] md:border-r border-light-outline-variant flex flex-col">
+        <header class="sayfa-basligi"><h1>Ayarlar</h1></header>
+        <div class="p-5 md:p-10 flex flex-col gap-6">
+        <div class="flex flex-col gap-3">
+            <a th:href="@{/ayarlar/gizlilik}" class="p-5 rounded-2xl bg-light-surface-container-low border border-light-outline-variant/60 flex items-center justify-between hover:border-primary">
+                <div><div class="font-headline text-label-lg">Gizlilik ve Güvenlik</div><div class="text-body-sm text-light-on-surface-variant">Hesap görünürlüğü, kullanıcı adı ve şifre</div></div>
+                <span class="text-primary">→</span>
+            </a>
+            <a th:href="@{/ayarlar/bildirimler}" class="p-5 rounded-2xl bg-light-surface-container-low border border-light-outline-variant/60 flex items-center justify-between hover:border-primary">
+                <div><div class="font-headline text-label-lg">Bildirim Tercihleri</div><div class="text-body-sm text-light-on-surface-variant">Yorum, takdir ve mesaj bildirimleri</div></div>
+                <span class="text-primary">→</span>
+            </a>
+            <a th:href="@{/ayarlar/dil}" class="p-5 rounded-2xl bg-light-surface-container-low border border-light-outline-variant/60 flex items-center justify-between hover:border-primary">
+                <div><div class="font-headline text-label-lg">Dil</div><div class="text-body-sm text-light-on-surface-variant" th:text="${ayar.dil == 'en'} ? 'English' : 'Türkçe (Varsayılan)'">Türkçe (Varsayılan)</div></div>
+                <span class="text-primary">→</span>
+            </a>
+            <a th:href="@{/ayarlar/destek}" class="p-5 rounded-2xl bg-light-surface-container-low border border-light-outline-variant/60 flex items-center justify-between hover:border-primary">
+                <div><div class="font-headline text-label-lg">Uygulama ve Destek</div><div class="text-body-sm text-light-on-surface-variant">Sürüm bilgisi ve destek iletişimi</div></div>
+                <span class="text-primary">→</span>
+            </a>
+            <form th:action="@{/cikis}" method="post">
+                <button type="submit" data-cikis class="w-full text-left p-5 rounded-2xl bg-light-surface-container-low border border-light-outline-variant/60 flex items-center justify-between hover:border-primary">
+                    <div><div class="font-headline text-label-lg text-error">Çıkış Yap</div><div class="text-body-sm text-light-on-surface-variant" th:text="'@' + ${ayar.kullaniciAdi} + ' hesabından çık'">@ahmetyilmaz hesabından çık</div></div>
+                    <span class="text-error">→</span>
+                </button>
+            </form>
+        </div>
+        </div>
+    </main>
+    <aside th:replace="~{uygulama/parcalar :: sagSutun(null, null)}"></aside>
+</div>
+<th:block th:replace="~{uygulama/parcalar :: aiAsistan}"></th:block>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>

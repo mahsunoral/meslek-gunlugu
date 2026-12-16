@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas((${gunluk.yazar.adSoyad} + ' günlüğü'))}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen">
+
+<th:block th:if="${false}"><th:block th:fragment="icerik">
+    <a th:href="${ben != null} ? @{/} : @{/kesfet}" data-geri class="text-label-lg text-primary hover:underline w-fit"
+       th:text="${ben != null} ? '← Akışa Dön' : '← Keşfet\'e Dön'">← Akışa Dön</a>
+    <div class="border-b border-light-outline-variant">
+        <article th:replace="~{uygulama/parcalar :: gunlukKarti(${gunluk})}"></article>
+    </div>
+
+    <form th:if="${ben != null}" id="yorumlar" th:action="@{/gunluk/{id}/yorum(id=${gunluk.id})}" method="post" class="flex gap-3 scroll-mt-24">
+        <input type="text" name="icerik" placeholder="Bu günlüğe yorum ekle" maxlength="1000" required aria-label="Yorum"
+               class="flex-1 min-w-0 px-4 py-3 rounded-xl bg-light-surface-container-low border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+        <button type="submit" class="px-5 py-3 rounded-xl bg-primary text-on-primary font-headline text-label-lg shrink-0">Yorum Yap</button>
+    </form>
+    <div th:if="${ben == null}" id="yorumlar" class="flex gap-3 scroll-mt-24">
+        <span class="flex-1 px-4 py-3 rounded-xl bg-light-surface-container-low border border-light-outline-variant text-body-md text-light-on-surface-variant">Yorum yapmak için giriş yap</span>
+        <a th:href="@{/giris}" class="px-5 py-3 rounded-xl bg-primary text-on-primary font-headline text-label-lg shrink-0">Giriş Yap</a>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(yorumlar.icerik)}" class="divide-y divide-light-outline-variant" data-yorum-listesi>
+        <article th:each="y : ${yorumlar.icerik}" class="p-6 flex flex-col gap-3.5" data-yorum>
+            <div th:replace="~{uygulama/parcalar :: yorumUstu(${y})}"></div>
+            <p class="text-body-md leading-relaxed whitespace-pre-line" th:text="${y.icerik}">Yorum</p>
+        </article>
+    </div>
+    <p th:if="${#lists.isEmpty(yorumlar.icerik)}" class="text-body-sm text-light-on-surface-variant px-1">Henüz yorum yok.</p>
+</th:block></th:block>
+
+<th:block th:if="${ben != null}">
+    <header th:replace="~{uygulama/parcalar :: mobilUst}"></header>
+    <div class="sayfa min-h-screen">
+        <th:block th:replace="~{uygulama/parcalar :: kenar('')}"></th:block>
+        <main class="flex-1 min-w-0 max-w-3xl xl:max-w-[960px] md:border-r border-light-outline-variant p-4 md:p-8 flex flex-col gap-6">
+            <th:block th:replace="~{uygulama/gunluk-detay :: icerik}"></th:block>
+        </main>
+        <aside th:replace="~{uygulama/parcalar :: sagSutun(null, null)}"></aside>
+    </div>
+</th:block>
+<th:block th:if="${ben == null}">
+    <header th:replace="~{uygulama/parcalar :: misafirUst(false)}"></header>
+    <main class="max-w-3xl w-full mx-auto px-4 md:px-6 py-8 flex flex-col gap-6">
+        <th:block th:replace="~{uygulama/gunluk-detay :: icerik}"></th:block>
+    </main>
+</th:block>
+<th:block th:replace="~{uygulama/parcalar :: aiAsistan}"></th:block>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>

@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="bas(baslik)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${baslik} + ' — Meslek Günlüğü'">Meslek Günlüğü</title>
+    <meta name="theme-color" content="#616A57">
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <meta name="girisli" th:if="${ben != null}" content="true">
+    <link rel="icon" type="image/png" th:href="@{/img/favicon.png}">
+    <link rel="apple-touch-icon" th:href="@{/img/simge-192.png}">
+    <link rel="preload" th:href="@{/fonts/inter-latin.woff2}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" th:href="@{/fonts/plus-jakarta-sans-latin.woff2}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" th:href="@{/css/uygulama.css}">
+    <script>
+        (function () {
+            var kok = document.documentElement;
+            var t = null;
+            try { t = localStorage.getItem('tema'); } catch (e) {}
+            if (t === 'koyu' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                kok.classList.add('dark');
+            }
+            if (!('onpagereveal' in window)) kok.classList.add('gecis-yedek');
+        })();
+    </script>
+</head>
+<body>
+
+<svg th:fragment="simge(ad, sinif)" th:class="'simge ' + ${sinif}" aria-hidden="true">
+    <use th:href="|/img/simgeler.svg#${ad}|"></use>
+</svg>
+
+<span th:fragment="avatar(ad, foto, id, sinif)"
+      th:class="${'rounded-full flex items-center justify-center font-headline font-semibold overflow-hidden shrink-0 ' + sinif + (foto == null ? ' ' + @gorunum.avatarRengi(id) : '')}">
+    <img th:if="${foto != null}" th:src="${foto}" alt="" class="w-full h-full object-cover">
+    <th:block th:if="${foto == null}" th:text="${@gorunum.basHarfler(ad)}">AY</th:block>
+</span>
+
+<span th:fragment="avatarAcik(ad, foto, id, sinif)"
+      th:class="${'rounded-full flex items-center justify-center font-headline overflow-hidden shrink-0 ' + sinif + (foto == null ? ' ' + @gorunum.avatarAcikRengi(id) : '')}">
+    <img th:if="${foto != null}" th:src="${foto}" alt="" class="w-full h-full object-cover">
+    <th:block th:if="${foto == null}" th:text="${@gorunum.basHarfler(ad)}">AY</th:block>
+</span>
+
+<a th:fragment="logo" th:href="@{/}" class="flex items-center gap-3 px-2">
+    <img th:src="@{/img/logo.png}" alt="Günlük" class="w-12 h-12 object-contain">
+    <span class="font-headline text-[26px] font-medium tracking-tight leading-none text-primary">Günlük</span>
+</a>
+
+<a th:fragment="menuBaglanti(adres, etiket, etkin)" th:href="@{${adres}}"
+   th:class="${etkin} ? 'px-4 py-3 rounded-xl text-xl font-extrabold menu-etkin hover:bg-light-surface-container-low flex items-center justify-between gap-2'
+                     : 'px-4 py-3 rounded-xl text-xl font-medium text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-between gap-2'">
+    <span th:text="${etiket}">Akış</span>
+</a>
+
+<span th:fragment="rozet(tur, sayi)" th:attr="data-rozet=${tur}"
+      th:classappend="${sayi == null or sayi == 0} ? 'hidden'"
+      class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-secondary text-on-secondary text-label-sm flex items-center justify-center"
+      th:text="${sayi != null and sayi > 99} ? '99+' : ${sayi}">3</span>
+
+<th:block th:fragment="kenar(aktif)">
+    <div data-kenar-arka class="kenar-arka"></div>
+    <aside data-kenar class="kenar w-64 shrink-0 top-0 h-screen border-r border-light-outline-variant p-5 flex flex-col justify-between overflow-y-auto">
+        <div class="flex flex-col gap-6">
+            <a th:replace="~{uygulama/parcalar :: logo}"></a>
+            <nav class="flex flex-col gap-1">
+                <a th:replace="~{uygulama/parcalar :: menuBaglanti('/', 'Akış', ${aktif == 'akis'})}"></a>
+                <a th:replace="~{uygulama/parcalar :: menuBaglanti('/arama', 'Keşfet', ${aktif == 'arama'})}"></a>
+                <a th:href="@{/bildirimler}"
+                   th:class="${aktif == 'bildirimler'} ? 'px-4 py-3 rounded-xl text-xl font-extrabold menu-etkin hover:bg-light-surface-container-low flex items-center justify-between gap-2'
+                                                     : 'px-4 py-3 rounded-xl text-xl font-medium text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-between gap-2'">
+                    <span>Bildirimler</span>
+                    <span th:replace="~{uygulama/parcalar :: rozet('bildirim', ${bildirimSayisi})}"></span>
+                </a>
+                <a th:href="@{/mesajlar}"
+                   th:class="${aktif == 'mesajlar'} ? 'px-4 py-3 rounded-xl text-xl font-extrabold menu-etkin hover:bg-light-surface-container-low flex items-center justify-between gap-2'
+                                                  : 'px-4 py-3 rounded-xl text-xl font-medium text-light-on-surface-variant hover:bg-light-surface-container-low flex items-center justify-between gap-2'">
+                    <span>Mesajlar</span>
+                    <span th:replace="~{uygulama/parcalar :: rozet('mesaj', ${mesajSayisi})}"></span>
+                </a>
+                <a th:replace="~{uygulama/parcalar :: menuBaglanti('/profil', 'Profil', ${aktif == 'profil'})}"></a>
+                <a th:replace="~{uygulama/parcalar :: menuBaglanti('/kaydedilenler', 'Kaydedilenler', ${aktif == 'kaydedilenler'})}"></a>
+                <a th:replace="~{uygulama/parcalar :: menuBaglanti('/taslaklar', 'Taslaklar', ${aktif == 'taslaklar'})}"></a>
+                <a th:replace="~{uygulama/parcalar :: menuBaglanti('/ayarlar', 'Ayarlar', ${aktif == 'ayarlar'})}"></a>
+            </nav>
+            <a th:href="@{/gunluk/yeni}" data-gunluk-yaz
+               class="w-full py-3.5 rounded-xl bg-primary text-on-primary font-headline text-label-lg text-center shadow-sm hover:opacity-95">Günlük Yaz</a>
+        </div>
+
+        <div th:if="${ben != null}" class="flex items-center justify-between gap-2 px-2 pt-4 border-t border-light-outline-variant">
+            <a th:href="@{/profil}" class="flex items-center gap-2.5 min-w-0">
+                <span th:if="${ben.profilFotoUrl != null}" class="w-9 h-9 rounded-full overflow-hidden shrink-0">
+                    <img th:src="${ben.profilFotoUrl}" alt="" class="w-full h-full object-cover">
+                </span>
+                <span th:if="${ben.profilFotoUrl == null}"
+                      class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline font-semibold text-label-sm shrink-0"
+                      th:text="${@gorunum.basHarfler(ben.adSoyad)}">AY</span>
+                <span class="flex flex-col min-w-0">
+                    <span class="font-headline text-label-lg truncate" th:text="${ben.adSoyad}">Ahmet Yılmaz</span>
+                    <span class="text-label-sm text-light-on-surface-variant truncate" th:text="${ben.meslek?.ad}">Mimar</span>
+                </span>
+            </a>
+            <button type="button" data-tema-anahtar aria-label="Karanlık mod" class="p-2 rounded-lg hover:bg-light-surface-container-low">
+                <svg class="simge text-[20px]" aria-hidden="true"><use data-tema-simge href="/img/simgeler.svg#dark_mode"></use></svg>
+            </button>
+        </div>
+    </aside>
+</th:block>
+
+                <th:block th:unless="${altSayfa}">
+                    <a th:replace="~{uygulama/parcalar :: menuBaglanti('/', 'Akış', false)}"></a>
+                    <a th:replace="~{uygulama/parcalar :: menuBaglanti('/profil', 'Profil', false)}"></a>
+                    <a th:replace="~{uygulama/parcalar :: menuBaglanti('/ayarlar', 'Ayarlar', true)}"></a>
+                </th:block>
+            </nav>
+        </div>
+    </aside>
+</th:block>
+
+<header th:fragment="mobilUst" data-ust-cubuk
+        class="md:hidden sticky top-0 z-30 bg-light-surface/95 backdrop-blur-md border-b border-light-outline-variant px-4 h-14 flex items-center justify-between">
+    <button type="button" data-kenar-ac aria-label="Menü" class="p-2 -ml-2 rounded-lg hover:bg-light-surface-container-low">
+        <svg th:replace="~{uygulama/parcalar :: simge('menu', 'text-[24px]')}"></svg>
+    </button>
+    <a th:href="@{/}" class="flex items-center gap-2">
+        <img th:src="@{/img/logo.png}" alt="Günlük" class="w-9 h-9 object-contain">
+        <span class="font-headline text-[22px] font-medium tracking-tight leading-none text-primary">Günlük</span>
+    </a>
+    <span class="w-10"></span>
+</header>
+
+<header th:fragment="misafirUst(arama)" data-ust-cubuk class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-md border-b border-light-outline-variant/60">
+    <div class="max-w-5xl mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-3 md:gap-6">
+        <a th:href="@{/kesfet}" class="flex items-center gap-3 shrink-0">
+            <img th:src="@{/img/logo.png}" alt="Günlük" class="w-10 h-10 object-contain">
+            <span class="hidden sm:inline font-headline text-[26px] font-medium tracking-tight leading-none text-primary">Günlük</span>
+            <span class="hidden sm:inline px-2.5 py-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-label-sm text-light-on-surface-variant">Misafir Modu</span>
+        </a>
+        <form th:if="${arama}" th:action="@{/kesfet}" method="get" class="flex-1 max-w-md relative">
+            <input type="hidden" name="sekme" th:value="${sekme}">
+            <input type="hidden" name="meslekId" th:if="${seciliMeslek != null}" th:value="${seciliMeslek.id}">
+            <svg th:replace="~{uygulama/parcalar :: simge('search', 'text-[20px] absolute left-3.5 top-1/2 -translate-y-1/2 text-light-on-surface-variant')}"></svg>
+            <input type="text" name="q" th:value="${q}" placeholder="Meslek, konu veya kişi ara..." aria-label="Ara"
+                   data-kullanici-oneri autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"
+                   class="w-full pl-10 pr-4 py-2 rounded-full bg-light-surface-container-low border border-light-outline-variant/60 text-body-sm focus:outline-none focus:border-primary">
+            <div data-oneri-kutusu role="listbox" aria-label="Kişi önerileri"
+                 class="hidden absolute left-0 right-0 top-full mt-2 z-40 rounded-2xl bg-light-surface border border-light-outline-variant shadow-xl py-2 max-h-[420px] overflow-y-auto"></div>
+        </form>
+        <div class="flex items-center gap-2.5 shrink-0">
+            <a th:href="@{/giris}" class="px-4 py-2 rounded-full border border-light-outline-variant text-label-md font-medium hover:bg-light-surface-container-low">Giriş Yap</a>
+            <a th:href="@{/giris(sekme='kayit')}" class="px-4 py-2 rounded-full bg-primary text-on-primary font-headline text-label-md">Kayıt Ol</a>
+        </div>
+    </div>
+</header>
+
+<header th:fragment="baslikCubugu(baslik)" class="sayfa-basligi">
+    <h1 th:text="${baslik}">Taslaklar</h1>
+</header>
+
+<aside th:fragment="sagSutun(donus, uzmanliklar)" data-sag-sutun class="hidden xl:flex xl:flex-none xl:w-[clamp(360px,calc(100%-960px),640px)] flex-col gap-4 px-5 pt-5 pb-24 sticky top-0 self-start max-h-screen overflow-y-auto">
+
+    <section th:if="${uzmanliklar != null and !#lists.isEmpty(uzmanliklar)}" data-uzmanlik
+             class="shrink-0 p-4 rounded-2xl border border-light-outline-variant bg-light-surface-container-low/60 flex flex-col gap-3">
+        <h2 class="font-headline text-headline-md-mobile">Uzmanlık Alanları</h2>
+        <div class="flex flex-wrap gap-2">
+            <span th:each="u : ${uzmanliklar}" th:text="${u}" class="px-3 py-1 rounded-full bg-primary/10 text-primary text-label-sm">Mobil Mimari</span>
+        </div>
+    </section>
+
+    <section th:if="${trend != null}" data-trend class="shrink-0 rounded-2xl border border-light-outline-variant bg-light-surface-container-low/60 overflow-hidden">
+        <div class="px-4 pt-4 pb-2">
+            <h2 class="font-headline text-headline-lg-mobile">Trend</h2>
+            <p class="mt-0.5 text-label-sm text-light-on-surface-variant"
+               th:text="${trend.donem == 'HAFTA'} ? 'Bugün yeterli paylaşım yok; bu haftanın gündemi' : 'Bugün günlüklerde en çok konuşulanlar'">Bugün günlüklerde en çok konuşulanlar</p>
+        </div>
+
+        <th:block th:if="${!#lists.isEmpty(trend.trendler)}">
+            <a th:each="t, d : ${trend.trendler}" th:href="@{/arama(q=${t.aramaMetni})}" data-trend-ogesi
+               th:classappend="${d.index >= 5} ? 'hidden' : ''"
+               class="block px-4 py-3 hover:bg-light-surface-container transition-colors">
+                <span class="block text-label-sm text-light-on-surface-variant truncate"
+                      th:text="${d.count} + ' · ' + ${t.aciklama}">1 · Yazılım Mühendisi alanında gündemde</span>
+                <span class="block font-headline text-title-md truncate" th:text="${t.kelime}">Spring</span>
+                <span class="block text-label-sm text-light-on-surface-variant"
+                      th:text="${t.gunlukSayisi} + ' günlük' + (${t.kisiSayisi > 1} ? ' · ' + ${t.kisiSayisi} + ' kişi' : '')">3 günlük · 2 kişi</span>
+            </a>
+            <button type="button" data-trend-daha th:if="${#lists.size(trend.trendler) > 5}"
+                    class="vurgu w-full text-left px-4 py-3 text-body-sm hover:bg-light-surface-container transition-colors">Daha fazla göster</button>
+            <div th:unless="${#lists.size(trend.trendler) > 5}" class="h-2"></div>
+        </th:block>
+        <p th:if="${#lists.isEmpty(trend.trendler)}" class="px-4 pb-4 pt-1 text-body-sm text-light-on-surface-variant">
+            Henüz gündem oluşmadı. Günlükler paylaşıldıkça en çok geçen konular burada görünecek.
+        </p>
+    </section>
+
+    <section data-onerilen
+             class="shrink-0 rounded-2xl border border-light-outline-variant bg-light-surface-container-low/60 overflow-hidden">
+        <h2 class="px-4 pt-4 pb-2 font-headline text-headline-lg-mobile">Önerilen Hesaplar</h2>
+        <div th:each="k : ${onerilenler}" data-onerilen-hesap class="px-4 py-3 flex items-center gap-3 hover:bg-light-surface-container transition-colors">
+            <a th:href="@{/kullanici/{a}(a=${k.kullaniciAdi})}" class="flex items-center gap-3 min-w-0 flex-1">
+                <span th:replace="~{uygulama/parcalar :: avatarAcik(${k.adSoyad}, ${k.profilFotoUrl}, ${k.id}, 'w-10 h-10 shrink-0')}"></span>
+                <span class="block min-w-0">
+                    <span data-onerilen-ad class="block font-headline text-label-lg truncate hover:underline" th:text="${k.adSoyad}">Elif Kaya</span>
+                    <span class="block text-label-sm text-light-on-surface-variant truncate"
+                          th:text="'@' + ${k.kullaniciAdi} + (${k.meslekAdi != null} ? ' · ' + ${k.meslekAdi} : '')">@elifkaya · Mimar</span>
+                </span>
+            </a>
+            <th:block th:replace="~{uygulama/parcalar :: takipDugmesi(${k}, ${donus})}"></th:block>
+        </div>
+        <p th:if="${#lists.isEmpty(onerilenler)}" data-onerilen-bos class="px-4 pb-1 pt-1 text-body-sm text-light-on-surface-variant">
+            Şu an önerebileceğimiz yeni bir hesap yok. Uygulamaya yeni meslektaşlar katıldıkça burada görünecek.
+        </p>
+        <a th:href="@{/arama(sekme='kisiler')}" class="vurgu block px-4 py-3 text-body-sm hover:bg-light-surface-container transition-colors"
+           th:text="${#lists.isEmpty(onerilenler)} ? 'Keşfet’te kişileri bul' : 'Daha fazla göster'">Daha fazla göster</a>
+    </section>
+</aside>
+
+<div th:fragment="bosDurum(simgeAdi, baslik, aciklama, dugme, adres, ikincil, ipucu)" data-bos-durum
+     class="flex-1 flex items-center justify-center px-6 py-12 md:px-10 md:py-16">
+    <div class="w-full max-w-2xl flex flex-col items-center text-center">
+        <div class="bos-cizim relative w-40 h-40 mb-8" aria-hidden="true">
+            <div class="absolute inset-0 rounded-full bg-primary/5"></div>
+            <div class="absolute inset-5 rounded-full bg-primary/10"></div>
+            <div class="bos-kart absolute inset-10 rounded-3xl bg-light-surface border border-light-outline-variant shadow-md flex items-center justify-center text-primary">
+                <svg th:replace="~{uygulama/parcalar :: simge(${simgeAdi}, 'text-[40px]')}"></svg>
+            </div>
+            <span class="absolute top-5 right-6 w-3 h-3 rounded-full bg-secondary/60"></span>
+            <span class="absolute bottom-7 left-3 w-2 h-2 rounded-full bg-primary/40"></span>
+            <span class="absolute top-12 left-1 w-1.5 h-1.5 rounded-full bg-secondary/40"></span>
+        </div>
+
+        <h2 class="font-headline text-headline-lg-mobile" th:text="${baslik}">Henüz taslağın yok</h2>
+        <p class="mt-2 max-w-md text-body-md text-light-on-surface-variant" th:text="${aciklama}">Açıklama</p>
+
+        <div th:if="${dugme != null and dugme != ''}" class="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <a th:href="@{${adres}}" th:text="${dugme}"
+               th:class="${ikincil} ? 'px-6 py-3 rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-headline text-label-lg hover:border-primary transition-colors'
+                                   : 'px-6 py-3 rounded-full bg-primary text-on-primary font-headline text-label-lg shadow-sm hover:opacity-95 transition-opacity'">Yeni Günlük Yaz</a>
+            <a th:if="${ipucu == 'bildirim' or ipucu == 'kaydedilen'}" th:href="@{/arama}"
+               class="px-6 py-3 rounded-full border border-light-outline-variant text-light-on-surface font-headline text-label-lg hover:border-primary hover:text-primary transition-colors">Keşfet</a>
+        </div>
+
+        <div th:if="${ipucu != null and ipucu != ''}" class="mt-12 w-full grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+            <th:block th:if="${ipucu == 'bildirim'}">
+                <div th:replace="~{uygulama/parcalar :: ipucuKarti('takdir', 'Takdirler', 'Biri günlüğünü takdir ettiğinde burada haber verilir.')}"></div>
+                <div th:replace="~{uygulama/parcalar :: ipucuKarti('chat_bubble', 'Yorumlar', 'Günlüklerine yazılan yorumlar burada listelenir.')}"></div>
+                <div th:replace="~{uygulama/parcalar :: ipucuKarti('person', 'Takipçiler', 'Yeni takipçilerin ve takip isteklerin burada görünür.')}"></div>
+            </th:block>
+            <th:block th:if="${ipucu == 'kaydedilen'}">
+                <div th:replace="~{uygulama/parcalar :: ipucuKarti('bookmark', 'Kaydet', 'Bir günlüğün altındaki yer imi simgesine dokunman yeterli.')}"></div>
+                <div th:replace="~{uygulama/parcalar :: ipucuKarti('search', 'Keşfet', 'Mesleğe göre süzerek ilham verecek yeni günlükler bul.')}"></div>
+                <div th:replace="~{uygulama/parcalar :: ipucuKarti('lock', 'Sana özel', 'Kaydettiklerini yalnızca sen görürsün.')}"></div>
+            </th:block>
+            <th:block th:if="${ipucu == 'taslak'}">
+                <div th:replace="~{uygulama/parcalar :: ipucuKarti('edit_note', 'Yazmaya başla', 'Günlük Yaz ekranında notunu dilediğin kadar yaz.')}"></div>
+                <div th:replace="~{uygulama/parcalar :: ipucuKarti('close', 'Taslak olarak sakla', 'Kapat’a bastığında taslak olarak kaydetmeyi seçebilirsin.')}"></div>
+                <div th:replace="~{uygulama/parcalar :: ipucuKarti('send', 'Hazır olunca paylaş', 'Taslağını açıp düzenle ve Paylaş’a bas.')}"></div>
+            </th:block>
+        </div>
+    </div>
+</div>
+
+<div th:fragment="ipucuKarti(simgeAdi, baslik, metin)"
+     class="p-4 rounded-2xl border border-light-outline-variant bg-light-surface-container-low/60 flex flex-col gap-2.5">
+    <span class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+        <svg th:replace="~{uygulama/parcalar :: simge(${simgeAdi}, 'text-[20px]')}"></svg>
+    </span>
+    <p class="font-headline text-label-lg" th:text="${baslik}">Başlık</p>
+    <p class="text-body-sm text-light-on-surface-variant" th:text="${metin}">Metin</p>
+</div>
+
+<article th:fragment="gunlukKarti(g)" class="p-6 flex flex-col gap-3.5" data-gunluk-karti th:attr="data-gunluk=${g.id}">
+    <a th:if="${g.yenidenPaylasan != null}" th:href="@{/kullanici/{k}(k=${g.yenidenPaylasan.kullaniciAdi})}"
+       class="flex items-center gap-2 text-label-sm text-light-on-surface-variant -mb-1 hover:text-primary w-fit">
+        <svg th:replace="~{uygulama/parcalar :: simge('repeat', 'text-[16px]')}"></svg>
+        <span th:text="${g.yenidenPaylasan.kendisi} ? 'Yeniden paylaştın' : ${g.yenidenPaylasan.adSoyad} + ' yeniden paylaştı'">Elif Kaya yeniden paylaştı</span>
+    </a>
+    <div class="flex items-center justify-between gap-3">
+        <a th:href="@{/kullanici/{k}(k=${g.yazar.kullaniciAdi})}" class="flex items-center gap-3 min-w-0 group">
+            <span th:replace="~{uygulama/parcalar :: avatar(${g.yazar.adSoyad}, ${g.yazar.profilFotoUrl}, ${g.yazar.id}, 'w-10 h-10 text-label-md')}"></span>
+            <span class="flex flex-col min-w-0">
+                <span class="flex items-center gap-2 min-w-0">
+                    <span class="font-headline text-title-md truncate group-hover:underline" th:text="${g.yazar.adSoyad}">Ahmet Yılmaz</span>
+                    <span class="text-body-sm text-light-on-surface-variant truncate" th:text="'@' + ${g.yazar.kullaniciAdi}">@ahmetyilmaz</span>
+                </span>
+                <span class="text-label-sm text-primary" data-gunluk-bilgi th:title="${@gorunum.tamTarih(g.yayinZamani)}">
+                    <th:block th:text="${g.yazar.meslekAdi != null} ? ${g.yazar.meslekAdi} + ' · ' + ${@gorunum.once(g.yayinZamani)} : ${@gorunum.once(g.yayinZamani)}">Mimar · 2 saat önce</th:block><span th:if="${g.duzenlendi}" data-duzenlendi class="text-light-on-surface-variant font-normal"> · Düzenlendi</span>
+                </span>
+            </span>
+        </a>
+        <th:block th:if="${ben != null}"><div th:replace="~{uygulama/parcalar :: gunlukMenusu(${g})}"></div></th:block>
+    </div>
+    <div data-gunluk-git th:attr="data-adres=@{/gunluk/{id}(id=${g.id})}" class="flex flex-col gap-3.5 cursor-pointer">
+        <p th:if="${g.icerik != null and !#strings.isEmpty(g.icerik)}" data-gunluk-metin class="text-body-md leading-relaxed whitespace-pre-line"><strong th:if="${@gorunum.baslik(g.icerik) != null}" th:text="${@gorunum.baslik(g.icerik)}">Başlık:</strong><th:block th:text="${@gorunum.govde(g.icerik)}"> Metin</th:block></p>
+        <div th:if="${g.fotoUrl != null}" class="rounded-2xl overflow-hidden border border-light-outline-variant">
+            <img th:src="${g.fotoUrl}" alt="Günlük fotoğrafı" data-foto-buyut title="Büyütmek için tıkla" class="w-full h-64 object-cover cursor-zoom-in" loading="lazy">
+        </div>
+    </div>
+    <th:block th:if="${ben != null}"><div th:replace="~{uygulama/parcalar :: eylemler(${g})}"></div></th:block>
+    <th:block th:if="${ben == null}"><div th:replace="~{uygulama/parcalar :: misafirEylemler(${g})}"></div></th:block>
+</article>
+
+<div th:fragment="gunlukMenusu(g)" class="relative shrink-0" data-menu-kutusu>
+    <button type="button" data-menu-dugme aria-label="Seçenekler"
+            class="p-1.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low">
+        <svg th:replace="~{uygulama/parcalar :: simge('more_vert', 'text-[20px]')}"></svg>
+    </button>
+    <div data-menu class="hidden absolute right-0 top-9 z-50 w-44 rounded-xl bg-light-surface border border-light-outline-variant shadow-lg py-1 text-label-md">
+        <th:block th:if="${g.kendisininMi}">
+            <button type="button" data-duzenle
+                    class="w-full px-3.5 py-2 text-left flex items-center gap-2 hover:bg-light-surface-container-low text-light-on-surface">
+                <svg th:replace="~{uygulama/parcalar :: simge('edit', 'text-[18px]')}"></svg>
+                <span>Düzenle</span>
+            </button>
+            <form th:action="@{/gunluk/{id}/sil(id=${g.id})}" method="post"
+                  data-onay="Bu günlük; yorumları, takdirleri ve yeniden paylaşımlarıyla birlikte kalıcı olarak silinir."
+                  data-onay-baslik="Günlük silinsin mi?" data-onay-dugme="Sil">
+                <button type="submit" class="w-full px-3.5 py-2 text-left flex items-center gap-2 hover:bg-light-surface-container-low text-red-600">
+                    <svg th:replace="~{uygulama/parcalar :: simge('delete', 'text-[18px]')}"></svg>
+                    <span>Sil</span>
+                </button>
+            </form>
+        </th:block>
+        <a th:unless="${g.kendisininMi}" th:href="@{/kullanici/{k}(k=${g.yazar.kullaniciAdi})}"
+           class="w-full px-3.5 py-2 text-left flex items-center gap-2 hover:bg-light-surface-container-low text-light-on-surface">
+            <svg th:replace="~{uygulama/parcalar :: simge('person', 'text-[18px]')}"></svg>
+            <span>Profili görüntüle</span>
+        </a>
+    </div>
+</div>
+
+<div th:fragment="eylemler(g)" class="flex items-center justify-between pt-2 text-light-on-surface-variant text-label-md">
+    <a th:href="@{/gunluk/{id}(id=${g.id})} + '#yorumlar'" class="flex items-center gap-1.5 hover:text-primary" aria-label="Yorumlar">
+        <svg th:replace="~{uygulama/parcalar :: simge('chat_bubble', 'text-[20px]')}"></svg>
+        <span data-sayi="yorum" th:text="${g.yorumSayisi}">12</span>
+    </a>
+    <button type="button" aria-label="Yeniden paylaş"
+            th:class="${g.yenidenPaylasildi} ? 'flex items-center gap-1.5 text-primary' : 'flex items-center gap-1.5 hover:text-primary'"
+            th:attr="data-etkilesim='yeniden-paylasim',data-gunluk=${g.id},data-aktif=${g.yenidenPaylasildi}">
+        <svg th:replace="~{uygulama/parcalar :: simge('repeat', 'text-[20px]')}"></svg>
+        <span data-sayi="yeniden-paylasim" th:text="${g.yenidenPaylasimSayisi}">4</span>
+    </button>
+    <button type="button" aria-label="Takdir et"
+            th:class="${g.takdirEdildi} ? 'flex items-center gap-1.5 text-secondary' : 'flex items-center gap-1.5 hover:text-primary'"
+            th:attr="data-etkilesim='takdir',data-gunluk=${g.id},data-aktif=${g.takdirEdildi}">
+        <svg class="simge w-[22px] h-[22px]" aria-hidden="true"><use data-simge th:href="|/img/simgeler.svg#${g.takdirEdildi ? 'takdir_dolu' : 'takdir'}|"></use></svg>
+        <span data-sayi="takdir" th:text="${g.takdirSayisi}">38</span>
+    </button>
+    <div class="flex items-center gap-4">
+        <button type="button" aria-label="Kaydet"
+                th:class="${g.kaydedildi} ? 'text-primary' : 'hover:text-primary'"
+                th:attr="data-etkilesim='kayit',data-gunluk=${g.id},data-aktif=${g.kaydedildi}">
+            <svg class="simge text-[20px]" aria-hidden="true"><use data-simge th:href="|/img/simgeler.svg#${g.kaydedildi ? 'bookmark_dolu' : 'bookmark'}|"></use></svg>
+        </button>
+        <button type="button" class="hover:text-primary" aria-label="Paylaş"
+                th:attr="data-paylas=@{/gunluk/{id}(id=${g.id})},data-paylas-metin=${g.yazar.adSoyad + ' — Meslek Günlüğü'}">
+            <svg th:replace="~{uygulama/parcalar :: simge('share', 'text-[20px]')}"></svg>
+        </button>
+    </div>
+</div>
+
+<div th:fragment="misafirEylemler(g)" class="flex items-center justify-between pt-2 text-light-on-surface-variant text-label-md">
+    <a th:href="@{/gunluk/{id}(id=${g.id})} + '#yorumlar'" class="flex items-center gap-1.5 hover:text-primary" aria-label="Yorumlar">
+        <svg th:replace="~{uygulama/parcalar :: simge('chat_bubble', 'text-[20px]')}"></svg><span th:text="${g.yorumSayisi}">12</span>
+    </a>
+    <a th:href="@{/giris}" class="flex items-center gap-1.5 hover:text-primary" aria-label="Yeniden paylaşmak için giriş yap">
+        <svg th:replace="~{uygulama/parcalar :: simge('repeat', 'text-[20px]')}"></svg><span th:text="${g.yenidenPaylasimSayisi}">4</span>
+    </a>
+    <a th:href="@{/giris}" class="flex items-center gap-1.5 text-secondary" aria-label="Takdir etmek için giriş yap">
+        <svg class="simge w-[22px] h-[22px]" aria-hidden="true"><use href="/img/simgeler.svg#takdir_dolu"></use></svg><span th:text="${g.takdirSayisi}">38</span>
+    </a>
+</div>
+
+<th:block th:fragment="gunlukListesi">
+    <th:block th:each="g : ${gunlukler.icerik}"><article th:replace="~{uygulama/parcalar :: gunlukKarti(${g})}"></article></th:block>
+    <div th:replace="~{uygulama/parcalar :: devamDugmesi(${gunlukler})}"></div>
+</th:block>
+
+<th:block th:fragment="misafirListesi">
+    <th:block th:each="g : ${gunlukler.icerik}"><article th:replace="~{uygulama/parcalar :: gunlukKarti(${g})}"></article></th:block>
+    <div th:replace="~{uygulama/parcalar :: devamDugmesi(${gunlukler})}"></div>
+</th:block>
+
+<th:block th:fragment="aramaListesi">
+    <th:block th:each="g : ${gunlukler.icerik}"><article th:replace="~{uygulama/parcalar :: gunlukKarti(${g})}"></article></th:block>
+    <div th:replace="~{uygulama/parcalar :: devamDugmesi(${gunlukler})}"></div>
+</th:block>
+
+<th:block th:fragment="kisiListesi">
+    <th:block th:each="k : ${kisiler.icerik}"><div th:replace="~{uygulama/parcalar :: kisiSatiri(${k}, null)}"></div></th:block>
+    <div th:replace="~{uygulama/parcalar :: devamDugmesi(${kisiler})}"></div>
+</th:block>
+
+<th:block th:fragment="bildirimListesi">
+    <th:block th:each="b : ${bildirimler.icerik}"><div th:replace="~{uygulama/parcalar :: bildirimSatiri(${b})}"></div></th:block>
+    <div th:replace="~{uygulama/parcalar :: devamDugmesi(${bildirimler})}"></div>
+</th:block>
+
+<th:block th:fragment="profilYorumListesi">
+    <article th:each="py : ${yorumlar.icerik}" class="p-6 flex flex-col gap-3.5">
+        <div th:replace="~{uygulama/parcalar :: yorumUstu(${py.yorum})}"></div>
+        <p class="text-body-md leading-relaxed whitespace-pre-line" th:text="${py.yorum.icerik}">Yorum</p>
+        <a th:href="@{/gunluk/{id}(id=${py.gunluk.id})} + '#yorumlar'"
+           class="block p-4 rounded-2xl bg-light-surface-container-low border border-light-outline-variant/60 hover:border-primary">
+            <span class="block text-label-sm text-primary" th:text="${py.gunluk.yazar.adSoyad} + ' · @' + ${py.gunluk.yazar.kullaniciAdi}">Ahmet Yılmaz · @ahmetyilmaz</span>
+            <span class="block text-body-sm text-light-on-surface-variant mt-1 line-clamp-2"
+                  th:text="${py.gunluk.icerik != null and !#strings.isEmpty(py.gunluk.icerik)} ? ${py.gunluk.icerik} : 'Fotoğraf'">Günlük</span>
+        </a>
+    </article>
+    <div th:replace="~{uygulama/parcalar :: devamDugmesi(${yorumlar})}"></div>
+</th:block>
+
+<div th:fragment="yorumUstu(y)" class="flex items-center justify-between gap-3">
+    <a th:href="@{/kullanici/{k}(k=${y.yazar.kullaniciAdi})}" class="flex items-center gap-3 min-w-0 group">
+        <span th:replace="~{uygulama/parcalar :: avatar(${y.yazar.adSoyad}, ${y.yazar.profilFotoUrl}, ${y.yazar.id}, 'w-10 h-10 text-label-md')}"></span>
+        <span class="flex flex-col min-w-0">
+            <span class="flex items-center gap-2 min-w-0">
+                <span class="font-headline text-title-md truncate group-hover:underline" th:text="${y.yazar.adSoyad}">Mehmet Kaya</span>
+                <span class="text-body-sm text-light-on-surface-variant truncate" th:text="'@' + ${y.yazar.kullaniciAdi}">@mehmetkaya</span>
+            </span>
+            <span class="text-label-sm text-primary" th:title="${@gorunum.tamTarih(y.olusturmaZamani)}"
+                  th:text="${y.yazar.meslekAdi != null} ? ${y.yazar.meslekAdi} + ' · ' + ${@gorunum.once(y.olusturmaZamani)} : ${@gorunum.once(y.olusturmaZamani)}">İnşaat Mühendisi · 1 saat önce</span>
+        </span>
+    </a>
+    <div th:if="${y.silebilir}" class="relative shrink-0" data-menu-kutusu>
+        <button type="button" data-menu-dugme aria-label="Yorum seçenekleri"
+                class="p-1.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container-low">
+            <svg th:replace="~{uygulama/parcalar :: simge('more_vert', 'text-[20px]')}"></svg>
+        </button>
+        <div data-menu class="hidden absolute right-0 top-9 z-50 w-36 rounded-xl bg-light-surface border border-light-outline-variant shadow-lg py-1 text-label-md">
+            <form th:action="@{/yorum/{id}/sil(id=${y.id},gunlukId=${y.gunlukId})}" method="post"
+                  data-onay="Bu yorum kalıcı olarak silinir." data-onay-baslik="Yorum silinsin mi?" data-onay-dugme="Sil">
+                <button type="submit" class="w-full px-3.5 py-2 text-left flex items-center gap-2 hover:bg-light-surface-container-low text-red-600">
+                    <svg th:replace="~{uygulama/parcalar :: simge('delete', 'text-[18px]')}"></svg>
+                    <span>Sil</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:fragment="devamDugmesi(sayfaSonucu)" th:if="${!sayfaSonucu.sonSayfa}" class="p-6 flex justify-center" data-devam-kutusu>
+    <button type="button" data-devam th:attr="data-adres=${devamAdresi}"
+            class="px-5 py-2.5 rounded-xl bg-light-surface-container-low border border-light-outline-variant text-label-sm hover:border-primary">Daha fazla göster</button>
+</div>
+
+<div th:fragment="kisiSatiri(k, donus)" class="p-4 rounded-2xl bg-light-surface-container-low border border-light-outline-variant/60 flex items-center justify-between gap-3">
+    <a th:href="@{/kullanici/{a}(a=${k.kullaniciAdi})}" class="flex items-center gap-3 min-w-0">
+        <span th:replace="~{uygulama/parcalar :: avatarAcik(${k.adSoyad}, ${k.profilFotoUrl}, ${k.id}, 'w-11 h-11')}"></span>
+        <span class="block min-w-0">
+            <span class="block font-medium truncate" th:text="${k.adSoyad}">Mehmet Kaya</span>
+            <span class="block text-body-sm text-light-on-surface-variant truncate"
+                  th:text="${k.meslekAdi != null} ? ${k.meslekAdi} : '@' + ${k.kullaniciAdi}">İnşaat Mühendisi</span>
+        </span>
+    </a>
+    <th:block th:replace="~{uygulama/parcalar :: takipDugmesi(${k}, ${donus})}"></th:block>
+</div>
+
+<th:block th:fragment="takipDugmesi(k, donus)">
+    <th:block th:if="${!k.kendisi}">
+        <a th:if="${ben == null}" th:href="@{/giris}" class="px-4 py-2 rounded-xl bg-primary text-on-primary text-label-sm shrink-0">Takip Et</a>
+        <form th:if="${ben != null}" th:action="@{/kullanici/{a}/takip(a=${k.kullaniciAdi})}" method="post" class="shrink-0">
+            <input type="hidden" name="donus" th:if="${donus != null}" th:value="${donus}">
+            <th:block th:switch="${k.takipDurumu}">
+                <th:block th:case="'ONAYLANDI'">
+                    <input type="hidden" name="islem" value="cik">
+                    <button type="submit" data-takip-dugme class="px-4 py-2 rounded-xl border border-light-outline-variant text-label-sm">Takip Ediliyor</button>
+                </th:block>
+                <th:block th:case="'BEKLIYOR'">
+                    <input type="hidden" name="islem" value="cik">
+                    <button type="submit" data-takip-dugme class="px-4 py-2 rounded-xl border border-light-outline-variant text-label-sm">İstek Gönderildi</button>
+                </th:block>
+                <th:block th:case="*">
+                    <input type="hidden" name="islem" value="et">
+                    <button type="submit" data-takip-dugme class="px-4 py-2 rounded-xl bg-primary text-on-primary text-label-sm">Takip Et</button>
+                </th:block>
+            </th:block>
+        </form>
+    </th:block>
+</th:block>
+
+<div th:fragment="bildirimSatiri(b)"
+     th:class="${b.okundu} ? 'p-4 rounded-2xl bg-light-surface-container-low border border-light-outline-variant/60 flex items-start gap-4'
+                           : 'p-4 rounded-2xl bg-primary/5 border border-primary/20 flex items-start gap-4'"
+     data-bildirim th:attr="data-tur=${b.tur}">
+    <a th:href="@{/kullanici/{k}(k=${b.tetikleyen.kullaniciAdi})}" class="shrink-0">
+        <span th:replace="~{uygulama/parcalar :: avatarAcik(${b.tetikleyen.adSoyad}, ${b.tetikleyen.profilFotoUrl}, ${b.tetikleyen.id}, 'w-11 h-11')}"></span>
+    </a>
+    <a class="flex-1 min-w-0"
+       th:href="${b.gunlukId != null} ? @{/gunluk/{id}(id=${b.gunlukId})} : @{/kullanici/{k}(k=${b.tetikleyen.kullaniciAdi})}">
+        <p class="text-body-md">
+            <span class="font-medium" th:text="${b.tetikleyen.adSoyad}">Mehmet Kaya</span><th:block
+                th:if="${b.tetikleyen.meslekAdi != null}" th:text="' (' + ${b.tetikleyen.meslekAdi} + ')'"> (İnşaat Mühendisi)</th:block>
+            <th:block th:switch="${b.tur}">
+                <th:block th:case="'YORUM'">senin <span class="font-medium" th:text="'&quot;' + ${@gorunum.ozet(b.gunlukOzeti)} + '&quot;'">"Şantiye Günlüğü"</span> notuna yorum yaptı.</th:block>
+                <th:block th:case="'TAKDIR'">günlük notunu takdir etti.</th:block>
+                <th:block th:case="'YENIDEN_PAYLASIM'">günlük notunu yeniden paylaştı.</th:block>
+                <th:block th:case="'TAKIP'">seni takip etmeye başladı.</th:block>
+                <th:block th:case="'TAKIP_ISTEGI'">seni takip etmek istiyor.</th:block>
+            </th:block>
+        </p>
+        <p th:if="${b.tur == 'YORUM' and b.yorumIcerigi != null}" class="text-body-sm text-light-on-surface-variant mt-1"
+           th:text="'&quot;' + ${b.yorumIcerigi} + '&quot;'">"Zemin etüdü notların çok faydalı olmuş."</p>
+        <span th:class="${b.tur == 'YORUM'} ? 'text-label-sm text-light-on-surface-variant mt-2 block' : 'text-label-sm text-light-on-surface-variant mt-1 block'"
+              th:title="${@gorunum.tamTarih(b.olusturmaZamani)}" th:text="${@gorunum.once(b.olusturmaZamani)}">12 dakika önce</span>
+    </a>
+    <th:block th:if="${b.tur == 'TAKIP' and !b.tetikleyen.kendisi and b.tetikleyen.takipDurumu == 'YOK'}">
+        <form th:action="@{/kullanici/{k}/takip(k=${b.tetikleyen.kullaniciAdi})}" method="post" class="shrink-0">
+            <input type="hidden" name="islem" value="et">
+            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-primary text-on-primary text-label-sm">Takip Et</button>
+        </form>
+    </th:block>
+    <div th:if="${b.tur == 'TAKIP_ISTEGI' and b.takipIstegiId != null}" class="flex items-center gap-2 shrink-0">
+        <form th:action="@{/takip-istegi/{id}/onayla(id=${b.takipIstegiId})}" method="post">
+            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-primary text-on-primary text-label-sm">Onayla</button>
+        </form>
+        <form th:action="@{/takip-istegi/{id}/reddet(id=${b.takipIstegiId})}" method="post">
+            <button type="submit" class="px-3.5 py-1.5 rounded-xl border border-light-outline-variant text-label-sm">Reddet</button>
+        </form>
+    </div>
+</div>
+
+<div th:fragment="meslekPenceresi(mod, seciliId)" data-meslek-penceresi th:attr="data-mod=${mod}"
+     class="hidden fixed inset-0 z-[60] bg-light-surface/70 backdrop-blur-[3px] items-center justify-center p-4">
+    <div class="w-full max-w-3xl max-h-[calc(100vh-2rem)] bg-light-surface rounded-3xl p-6 md:p-10 border border-light-outline-variant/60 flex flex-col gap-6 shadow-2xl">
+        <div class="text-center relative">
+            <h1 class="font-headline text-headline-md-mobile" th:text="${mod == 'filtre'} ? 'Meslek Seç' : 'Mesleğini Seç'">Mesleğini Seç</h1>
+            <p class="text-body-md text-light-on-surface-variant mt-1"
+               th:text="${mod == 'filtre'} ? 'Günlükleri ve kişileri bir mesleğe göre filtrele.' : 'Profilinde görünecek mesleği seç.'">Açıklama</p>
+            <button type="button" data-meslek-kapat aria-label="Kapat" class="absolute -top-2 -right-2 p-1.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container">
+                <svg th:replace="~{uygulama/parcalar :: simge('close', 'text-[20px]')}"></svg>
+            </button>
+        </div>
+        <input type="text" data-meslek-ara placeholder="Meslek ara (örn. Mimar, Doktor, Öğretmen)..." aria-label="Meslek ara"
+               class="w-full px-4 py-3 rounded-xl bg-light-surface border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto pr-1 -mr-1 min-h-0" data-meslek-liste>
+            <button th:if="${mod == 'filtre'}" type="button" data-meslek-ogesi data-id="" data-ad="Tüm Meslekler"
+                    th:class="${seciliId == null} ? 'p-4 rounded-2xl bg-primary text-on-primary font-headline text-label-lg text-left' : 'p-4 rounded-2xl bg-light-surface border border-light-outline-variant font-headline text-label-lg text-left hover:border-primary'"
+                    th:attr="data-secili=${seciliId == null}">Tüm Meslekler<th:block th:if="${seciliId == null}"> ✓</th:block></button>
+            <button th:each="m : ${meslekler}" type="button" data-meslek-ogesi th:attr="data-id=${m.id},data-ad=${m.ad},data-secili=${m.id == seciliId}"
+                    th:class="${m.id == seciliId} ? 'p-4 rounded-2xl bg-primary text-on-primary font-headline text-label-lg text-left' : 'p-4 rounded-2xl bg-light-surface border border-light-outline-variant font-headline text-label-lg text-left hover:border-primary'"><th:block th:text="${m.ad}">Mimar</th:block><th:block th:if="${m.id == seciliId}"> ✓</th:block></button>
+            <p data-meslek-yok class="hidden col-span-full text-center text-body-sm text-light-on-surface-variant py-6">Bu aramayla eşleşen meslek yok.</p>
+        </div>
+        <div class="flex justify-end pt-2">
+            <button type="button" data-meslek-devam class="px-8 py-3 rounded-xl bg-primary text-on-primary font-headline text-label-lg">Devam Et</button>
+        </div>
+    </div>
+</div>
+
+<th:block th:fragment="paylasPenceresi">
+<div th:if="${ben != null}" data-paylas-penceresi role="dialog" aria-modal="true" aria-labelledby="paylas-baslik"
+     class="hidden fixed inset-0 z-[65] bg-light-surface/70 backdrop-blur-[3px] items-center justify-center p-4">
+    <div class="w-full max-w-lg h-[min(620px,calc(100vh-2rem))] bg-light-surface rounded-3xl border border-light-outline-variant/60 shadow-2xl flex flex-col overflow-hidden">
+        <div class="h-14 shrink-0 px-3 flex items-center gap-2">
+            <button type="button" data-paylas-kapat aria-label="Kapat" class="p-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low">
+                <svg th:replace="~{uygulama/parcalar :: simge('close', 'text-[20px]')}"></svg>
+            </button>
+            <h2 id="paylas-baslik" class="flex-1 text-center font-headline text-title-md font-semibold">Paylaş</h2>
+            <span class="w-9" aria-hidden="true"></span>
+        </div>
+        <div class="px-5 pb-3 shrink-0">
+            <div class="relative">
+                <svg th:replace="~{uygulama/parcalar :: simge('search', 'text-[20px] absolute left-3.5 top-1/2 -translate-y-1/2 text-light-on-surface-variant')}"></svg>
+                <input type="text" data-paylas-ara placeholder="Takip ettiğin kişilerde ara" aria-label="Takip ettiğin kişilerde ara" autocomplete="off"
+                       class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-light-surface-container-low border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+            </div>
+        </div>
+        <div class="flex-1 min-h-0 overflow-y-auto px-2 pb-2" data-paylas-liste aria-live="polite"></div>
+        <div class="shrink-0 border-t border-light-outline-variant p-4 flex flex-col gap-3">
+            <div data-paylas-gonder-alani class="hidden gap-2">
+                <input type="text" data-paylas-not maxlength="500" placeholder="Mesaj ekle (isteğe bağlı)" aria-label="Mesaj ekle" autocomplete="off"
+                       class="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-light-surface-container-low border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+                <button type="button" data-paylas-gonder class="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-headline text-label-lg shrink-0 flex items-center gap-1.5">
+                    <svg th:replace="~{uygulama/parcalar :: simge('send', 'text-[18px]')}"></svg>
+                    <span data-paylas-gonder-metin>Gönder</span>
+                </button>
+            </div>
+            <button type="button" data-paylas-kopyala class="self-start flex items-center gap-3 px-2 py-1.5 -mx-1 rounded-xl hover:bg-light-surface-container-low text-label-lg">
+                <span class="w-9 h-9 rounded-full bg-light-surface-container flex items-center justify-center">
+                    <svg th:replace="~{uygulama/parcalar :: simge('link', 'text-[20px]')}"></svg>
+                </span>
+                Bağlantıyı kopyala
+            </button>
+        </div>
+    </div>
+</div>
+</th:block>
+
+<th:block th:fragment="paylasKisileri">
+    <button th:each="k : ${kisiler}" type="button" data-paylas-kisi th:attr="data-kullanici=${k.kullaniciAdi},data-ad=${k.adSoyad}" aria-pressed="false"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-light-surface-container-low text-left">
+        <span th:replace="~{uygulama/parcalar :: avatarAcik(${k.adSoyad}, ${k.profilFotoUrl}, ${k.id}, 'w-11 h-11 text-label-lg')}"></span>
+        <span class="flex-1 min-w-0">
+            <span class="block font-headline text-label-lg truncate" th:text="${k.adSoyad}">Ahmet Yılmaz</span>
+            <span class="block text-body-sm text-light-on-surface-variant truncate"
+                  th:text="'@' + ${k.kullaniciAdi} + (${k.meslekAdi != null} ? ' · ' + ${k.meslekAdi} : '')">@ahmet · Mimar</span>
+        </span>
+        <span data-paylas-isaret class="w-6 h-6 rounded-full border-2 border-light-outline flex items-center justify-center shrink-0 text-on-primary"
+              aria-hidden="true"><svg class="simge text-[16px] hidden" aria-hidden="true"><use href="/img/simgeler.svg#check"></use></svg></span>
+    </button>
+    <th:block th:if="${#lists.isEmpty(kisiler)}">
+        <div class="h-full min-h-[220px] flex flex-col items-center justify-center gap-2 text-center px-6" data-paylas-bos>
+            <th:block th:if="${#strings.isEmpty(ara)}">
+                <p class="font-headline text-label-lg">Henüz kimseyi takip etmiyorsun</p>
+                <p class="text-body-sm text-light-on-surface-variant">Takip ettiğin kişiler burada listelenir; günlükleri onlara mesajla gönderebilirsin.</p>
+                <a th:href="@{/arama(sekme='kisiler')}" class="mt-2 vurgu text-label-lg hover:underline">Keşfet’te kişileri bul</a>
+            </th:block>
+            <p th:unless="${#strings.isEmpty(ara)}" class="text-body-sm text-light-on-surface-variant"
+               th:text="'“' + ${ara} + '” ile eşleşen, takip ettiğin biri yok.'">Eşleşen kişi yok.</p>
+        </div>
+    </th:block>
+</th:block>
+
+<th:block th:fragment="aramaOnerileri">
+    <button type="submit" data-oneri role="option" class="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-light-surface-container-low">
+        <span class="w-10 h-10 rounded-full bg-light-surface-container flex items-center justify-center shrink-0">
+            <svg th:replace="~{uygulama/parcalar :: simge('search', 'text-[20px]')}"></svg>
+        </span>
+        <span class="text-body-md truncate">“<span class="font-headline font-semibold" th:text="${q}">ahmet</span>” için ara</span>
+    </button>
+    <p th:if="${#lists.isEmpty(oneriler)}" class="px-4 py-2.5 text-body-sm text-light-on-surface-variant">Bu adla eşleşen kullanıcı yok.</p>
+    <a th:each="k : ${oneriler}" th:href="@{/kullanici/{k}(k=${k.kullaniciAdi})}" data-oneri role="option"
+       class="flex items-center gap-3 px-4 py-2.5 hover:bg-light-surface-container-low">
+        <span th:replace="~{uygulama/parcalar :: avatarAcik(${k.adSoyad}, ${k.profilFotoUrl}, ${k.id}, 'w-10 h-10 text-label-lg')}"></span>
+        <span class="min-w-0">
+            <span class="block font-headline text-label-lg truncate" th:text="${k.adSoyad}">Ahmet Yılmaz</span>
+            <span class="block text-body-sm text-light-on-surface-variant truncate"
+                  th:text="'@' + ${k.kullaniciAdi} + (${k.meslekAdi != null} ? ' · ' + ${k.meslekAdi} : '')">@ahmet · Mimar</span>
+        </span>
+    </a>
+</th:block>
+
+<a th:fragment="paylasilanGunluk" th:href="@{/gunluk/{id}(id=${gid})}" data-paylasilan-gunluk
+   class="block w-72 max-w-full rounded-2xl border border-light-outline-variant bg-light-surface text-light-on-surface overflow-hidden hover:border-primary transition-colors">
+    <th:block th:if="${g != null}">
+        <img th:if="${g.fotoUrl != null}" th:src="${g.fotoUrl}" alt="" class="w-full h-36 object-cover">
+        <span class="block p-3.5">
+            <span class="flex items-center gap-2.5 min-w-0">
+                <span th:replace="~{uygulama/parcalar :: avatarAcik(${g.yazar.adSoyad}, ${g.yazar.profilFotoUrl}, ${g.yazar.id}, 'w-8 h-8 text-label-sm')}"></span>
+                <span class="block min-w-0">
+                    <span class="block font-headline text-label-lg leading-tight truncate" th:text="${g.yazar.adSoyad}">Ahmet Yılmaz</span>
+                    <span class="block text-label-sm text-light-on-surface-variant truncate" th:text="'@' + ${g.yazar.kullaniciAdi}">@ahmet</span>
+                </span>
+            </span>
+            <span th:if="${g.icerik != null and !#strings.isEmpty(g.icerik)}" class="mt-2.5 text-body-sm whitespace-pre-line break-words line-clamp-4" th:text="${g.icerik}">Günlük metni</span>
+            <span class="mt-2.5 block text-label-sm vurgu">Günlüğü görüntüle</span>
+        </span>
+    </th:block>
+    <th:block th:if="${g == null}">
+        <span class="block p-3.5 text-body-sm text-light-on-surface-variant">Bu günlük artık görüntülenemiyor.</span>
+    </th:block>
+</a>
+
+<th:block th:fragment="aiAsistan">
+    <button type="button" data-ai-dugme aria-label="Meslek Günlüğü AI" aria-expanded="false" title="Meslek Günlüğü AI"
+            class="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-primary text-on-primary shadow-xl flex items-center justify-center hover:scale-105 transition-transform">
+        <svg class="simge text-[26px]" aria-hidden="true"><use data-ai-dugme-simge href="/img/simgeler.svg#auto_awesome"></use></svg>
+    </button>
+    <section data-ai-panel role="dialog" aria-label="Meslek Günlüğü AI"
+             th:attr="data-etkin=${aiEtkin == true},data-misafir=${ben == null}"
+             class="ai-panel hidden fixed z-50 inset-x-3 bottom-3 h-[min(78vh,600px)] sm:inset-x-auto sm:right-6 sm:bottom-24 sm:w-[380px] sm:h-[min(560px,calc(100vh-8rem))] rounded-2xl bg-light-surface border border-light-outline-variant shadow-2xl overflow-hidden flex-col">
+        <header class="px-4 py-3 border-b border-light-outline-variant flex items-center gap-2.5 bg-light-surface-container-low/60">
+            <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <svg th:replace="~{uygulama/parcalar :: simge('auto_awesome', 'text-[20px]')}"></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+                <p class="font-headline text-label-lg leading-tight">Meslek Günlüğü AI</p>
+                <p class="text-label-sm flex items-center gap-1.5" th:classappend="${aiEtkin == true} ? 'text-primary' : 'text-light-on-surface-variant'">
+                    <span class="w-2 h-2 rounded-full" th:classappend="${aiEtkin == true} ? 'bg-primary' : 'bg-light-outline'"></span>
+                    <span th:text="${aiEtkin == true} ? 'Çevrimiçi' : 'Henüz etkin değil'">Çevrimiçi</span>
+                </p>
+            </div>
+            <button type="button" data-ai-temizle title="Yeni sohbet"
+                    class="hidden px-3 py-1.5 rounded-full text-label-sm text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface">Yeni sohbet</button>
+            <button type="button" data-ai-kapat aria-label="Kapat" title="Kapat"
+                    class="p-1.5 rounded-lg text-light-on-surface-variant hover:bg-light-surface-container">
+                <svg th:replace="~{uygulama/parcalar :: simge('close', 'text-[20px]')}"></svg>
+            </button>
+        </header>
+
+        <div data-ai-mesajlar class="flex-1 min-h-0 p-4 overflow-y-auto flex flex-col gap-3" aria-live="polite">
+            <div data-ai-karsilama class="flex flex-col gap-3">
+                <div class="self-start max-w-[85%] px-4 py-2.5 rounded-2xl rounded-tl-sm bg-light-surface-container-low text-body-md">
+                    Merhaba! Mesleğinle ilgili günlük yazarken, teknik özet çıkarırken veya fikir ararken sana nasıl yardımcı olabilirim?
+                </div>
+                <p th:if="${ben == null}" class="text-body-sm text-light-on-surface-variant px-1">
+                    Asistanı kullanmak için <a th:href="@{/giris}" class="text-primary font-semibold hover:underline">giriş yap</a>.
+                </p>
+                <div th:unless="${ben == null}" class="flex flex-col items-start gap-2 pt-1">
+                    <p class="text-label-sm text-light-on-surface-variant px-1">Bunlardan biriyle başlayabilirsin:</p>
+                    <button type="button" data-ai-oneri class="text-left px-3.5 py-2 rounded-xl border border-light-outline-variant text-body-sm hover:border-primary hover:text-primary transition-colors">Bugünkü notumu kısa bir özete dönüştür</button>
+                    <button type="button" data-ai-oneri class="text-left px-3.5 py-2 rounded-xl border border-light-outline-variant text-body-sm hover:border-primary hover:text-primary transition-colors">Günlüğüm için çarpıcı bir başlık öner</button>
+                    <button type="button" data-ai-oneri class="text-left px-3.5 py-2 rounded-xl border border-light-outline-variant text-body-sm hover:border-primary hover:text-primary transition-colors">Mesleğimle ilgili bugün ne yazabilirim?</button>
+                </div>
+            </div>
+        </div>
+
+        <form data-ai-form class="p-3 border-t border-light-outline-variant flex items-end gap-2">
+            <textarea data-ai-girdi rows="1" placeholder="Mesaj yaz..." maxlength="2000" aria-label="Asistana mesaj yaz"
+                      class="flex-1 resize-none max-h-32 px-4 py-2.5 rounded-2xl bg-light-surface-container-low border border-light-outline-variant text-body-md leading-[22px] focus:outline-none focus:ring-0 focus:border-primary"></textarea>
+            <button type="submit" data-ai-gonder aria-label="Gönder" disabled
+                    class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">
+                <svg th:replace="~{uygulama/parcalar :: simge('send', 'text-[20px]')}"></svg>
+            </button>
+        </form>
+    </section>
+</th:block>
+
+<th:block th:fragment="son">
+    <div class="uyari opacity-0 translate-y-2" data-uyari
+         th:attr="data-ilk-bilgi=${bilgi},data-ilk-hata=${hata}">
+        <div class="max-w-md rounded-xl px-4 py-3 bg-light-on-surface text-light-surface text-body-sm shadow-lg" data-uyari-metin></div>
+    </div>
+
+    <div data-onay-penceresi class="hidden fixed inset-0 z-[70] bg-light-surface/70 backdrop-blur-[3px] items-center justify-center p-4">
+        <div class="max-w-sm w-full rounded-3xl bg-light-surface border border-light-outline-variant p-6 flex flex-col gap-4 shadow-2xl">
+            <div class="flex flex-col gap-1.5">
+                <h2 class="font-headline text-headline-md-mobile" data-onay-baslik>Emin misin?</h2>
+                <p class="text-body-sm text-light-on-surface-variant" data-onay-metin></p>
+            </div>
+            <div class="flex flex-col gap-2.5 pt-1">
+                <button type="button" data-onay-evet class="w-full py-3 rounded-full border border-light-outline text-error font-headline text-label-lg">Sil</button>
+                <button type="button" data-onay-hayir class="w-full py-3 rounded-full bg-primary text-on-primary font-headline text-label-lg">Vazgeç</button>
+            </div>
+        </div>
+    </div>
+
+    <th:block th:replace="~{uygulama/parcalar :: paylasPenceresi}"></th:block>
+
+    <script th:src="@{/js/stomp.umd.min.js}"></script>
+    <script th:src="@{/js/uygulama.js}"></script>
+</th:block>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas('Kaydedilenler')}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen">
+<header th:replace="~{uygulama/parcalar :: mobilUst}"></header>
+<div class="sayfa min-h-screen">
+    <th:block th:replace="~{uygulama/parcalar :: kenar('kaydedilenler')}"></th:block>
+
+    <main th:if="${#lists.isEmpty(gunlukler.icerik)}" class="flex-1 min-w-0 max-w-3xl xl:max-w-[960px] md:border-r border-light-outline-variant flex flex-col">
+        <header th:replace="~{uygulama/parcalar :: baslikCubugu('Kaydedilenler')}"></header>
+        <div th:replace="~{uygulama/parcalar :: bosDurum('bookmark', 'Kaydedilmiş günlük bulunmuyor', 'İlham aldığın veya daha sonra tekrar okumak istediğin meslek günlüklerini yer imine ekle; hepsi burada seni bekler.', 'Akışa Göz At', '/', false, 'kaydedilen')}"></div>
+    </main>
+
+    <main th:unless="${#lists.isEmpty(gunlukler.icerik)}" class="flex-1 min-w-0 max-w-3xl xl:max-w-[960px] md:border-r border-light-outline-variant flex flex-col">
+        <header class="sayfa-basligi"><h1>Kaydedilenler</h1></header>
+        <div class="p-5 md:p-10 flex flex-col gap-6">
+        <p class="text-body-sm text-light-on-surface-variant -mb-2">Daha sonra okumak için arşivlediğin günlük notları</p>
+        <div class="divide-y divide-light-outline-variant" data-liste>
+            <th:block th:replace="~{uygulama/parcalar :: gunlukListesi}"></th:block>
+        </div>
+        </div>
+    </main>
+
+    <aside th:replace="~{uygulama/parcalar :: sagSutun(null, null)}"></aside>
+</div>
+<th:block th:replace="~{uygulama/parcalar :: aiAsistan}"></th:block>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>

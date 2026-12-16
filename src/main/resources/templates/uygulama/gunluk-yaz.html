@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas((${mod == 'TASLAK'} ? 'Taslağı Düzenle' : 'Yeni Günlük'))}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen">
+<header th:replace="~{uygulama/parcalar :: mobilUst}"></header>
+<div class="sayfa min-h-screen">
+    <th:block th:replace="~{uygulama/parcalar :: kenar('')}"></th:block>
+
+    <main class="flex-1 min-w-0 p-5 md:p-10 max-w-3xl xl:max-w-[960px] md:border-r border-light-outline-variant flex flex-col gap-6">
+        <form data-yaz-formu method="post" enctype="multipart/form-data" class="flex flex-col gap-6"
+              th:action="${mod == 'TASLAK'} ? @{/taslak/{id}/yayinla(id=${gunluk.id})} : @{/gunluk/yeni}"
+              th:attr="data-taslak-adresi=${mod == 'TASLAK'} ? @{/taslak/{id}/kaydet(id=${gunluk.id})} : @{/taslak/kaydet}">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+                <a th:href="${mod == 'TASLAK'} ? @{/taslaklar} : @{/}" data-yaz-kapat
+                   class="text-label-lg text-light-on-surface-variant hover:text-light-on-surface">✕ Kapat</a>
+                <div class="flex gap-3">
+                    <button type="submit" data-taslak-kaydet
+                            th:attr="formaction=${mod == 'TASLAK'} ? @{/taslak/{id}/kaydet(id=${gunluk.id})} : @{/taslak/kaydet}"
+                            class="px-5 py-2.5 rounded-full bg-light-surface-container-low border border-light-outline-variant text-label-lg">Taslak olarak kaydet</button>
+                    <button type="submit" data-yaz-gonder title="Paylaş (Ctrl + Enter)"
+                            class="px-6 py-2.5 rounded-full bg-primary text-on-primary font-headline text-label-lg disabled:opacity-50 disabled:cursor-not-allowed">Paylaş</button>
+                </div>
+            </div>
+
+            <div class="p-6 rounded-3xl bg-light-surface-container-low border border-light-outline-variant/60 flex gap-4">
+                <span th:if="${ben.profilFotoUrl != null}" class="w-11 h-11 rounded-full overflow-hidden shrink-0">
+                    <img th:src="${ben.profilFotoUrl}" alt="" class="w-full h-full object-cover">
+                </span>
+                <span th:if="${ben.profilFotoUrl == null}" th:text="${@gorunum.basHarfler(ben.adSoyad)}"
+                      class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline font-semibold text-label-lg shrink-0">AY</span>
+                <div class="flex-1 min-w-0 flex flex-col gap-3">
+                    <span class="font-headline text-title-md"><th:block th:text="${ben.adSoyad}">Ahmet Yılmaz</th:block>
+                        <span th:if="${ben.meslek != null}" class="text-label-sm text-primary font-normal ml-1" th:text="'• ' + ${ben.meslek.ad}">• Mimar</span></span>
+                    <textarea name="icerik" rows="10" maxlength="5000" data-yaz-metin aria-label="Günlük metni"
+                              placeholder="Bugün mesleğinde neler yaşadın? Notlarını paylaş..."
+                              class="w-full bg-transparent border-0 p-0 text-body-lg leading-relaxed focus:ring-0 resize-none"
+                              th:text="${gunluk != null} ? ${gunluk.icerik} : ''"></textarea>
+
+                    <div data-foto-onizleme th:classappend="${gunluk == null or gunluk.fotoUrl == null} ? 'hidden'"
+                         class="relative rounded-2xl overflow-hidden border border-light-outline-variant w-fit max-w-full">
+                        <img data-foto-resim th:src="${gunluk != null} ? ${gunluk.fotoUrl} : ''" alt="Seçilen fotoğraf" class="max-h-64 object-cover">
+                        <button type="button" data-foto-kaldir aria-label="Fotoğrafı kaldır"
+                                class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/70">
+                            <svg th:replace="~{uygulama/parcalar :: simge('close', 'text-[18px]')}"></svg>
+                        </button>
+                    </div>
+                    <input type="hidden" name="fotoKaldir" value="false" data-foto-kaldir-girdi>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-light-outline-variant/60">
+                        <label class="p-2 -ml-2 rounded-lg text-primary hover:bg-light-surface-container cursor-pointer" title="Fotoğraf ekle">
+                            <svg th:replace="~{uygulama/parcalar :: simge('image', 'text-[22px]')}"></svg>
+                            <span class="sr-only">Fotoğraf ekle</span>
+                            <input type="file" name="foto" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" data-foto-girdi>
+                        </label>
+                        <span class="text-label-sm text-light-on-surface-variant" data-yaz-sayac>0 / 5000</span>
+                        <span class="hidden md:inline text-label-sm text-light-on-surface-variant">· Ctrl + Enter ile paylaş</span>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <div data-taslak-penceresi class="hidden fixed inset-0 z-[70] bg-light-surface/70 backdrop-blur-[3px] items-center justify-center p-4">
+            <div class="max-w-sm w-full rounded-3xl bg-light-surface border border-light-outline-variant p-6 flex flex-col gap-4 shadow-2xl">
+                <div class="flex flex-col gap-1.5">
+                    <h2 class="font-headline text-headline-md-mobile">Değişiklikler kaydedilsin mi?</h2>
+                    <p class="text-body-sm text-light-on-surface-variant">Yarıda bıraktığın bu günlüğü taslak olarak kaydedebilir veya tamamen vazgeçebilirsin. Taslaklar yayınlanmaz.</p>
+                </div>
+                <div class="flex flex-col gap-2.5 pt-1">
+                    <button type="button" data-taslak-evet class="w-full py-3 rounded-full bg-primary text-on-primary font-headline text-label-lg">Taslak olarak kaydet</button>
+                    <button type="button" data-taslak-vazgec class="w-full py-3 rounded-full border border-light-outline text-error font-headline text-label-lg">Vazgeç</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <aside th:replace="~{uygulama/parcalar :: sagSutun(null, null)}"></aside>
+</div>
+<th:block th:replace="~{uygulama/parcalar :: aiAsistan}"></th:block>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>

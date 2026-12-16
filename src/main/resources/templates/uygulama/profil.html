@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas(${profil.adSoyad})}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen">
+<header th:replace="~{uygulama/parcalar :: mobilUst}"></header>
+<div class="sayfa min-h-screen">
+    <th:block th:replace="~{uygulama/parcalar :: kenar((${profil.kendisi} ? 'profil' : ''))}"></th:block>
+
+    <main class="flex-1 min-w-0 max-w-3xl xl:max-w-[960px] md:border-r border-light-outline-variant flex flex-col">
+        <div class="h-44 bg-primary relative">
+            <img th:if="${profil.kapakFotoUrl != null}" th:src="${profil.kapakFotoUrl}" alt="" class="absolute inset-0 w-full h-full object-cover">
+            <div th:if="${profil.kapakFotoUrl == null}"
+                 class="absolute inset-0 opacity-15 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+            <span th:if="${profil.profilFotoUrl != null}" class="absolute -bottom-12 left-6 w-24 h-24 rounded-full border-4 border-light-surface overflow-hidden shadow-md">
+                <img th:src="${profil.profilFotoUrl}" alt="" class="w-full h-full object-cover">
+            </span>
+            <span th:if="${profil.profilFotoUrl == null}" th:text="${@gorunum.basHarfler(profil.adSoyad)}"
+                  th:class="'absolute -bottom-12 left-6 w-24 h-24 rounded-full border-4 border-light-surface flex items-center justify-center font-headline font-bold text-headline-lg shadow-md ' + ${@gorunum.avatarRengi(profil.id)}">AY</span>
+        </div>
+
+        <div class="pt-16 px-6 pb-5 border-b border-light-outline-variant flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-x-4 gap-y-3 flex-wrap">
+                <div class="min-w-0 flex-1 basis-56">
+                    <h1 class="font-headline text-headline-md-mobile"><th:block th:text="${profil.adSoyad}">Ahmet Yılmaz</th:block><span th:if="${profil.premium}" title="Premium hesap"><svg class="simge ml-1" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.0,1.7 15.3,4.1 19.3,4.7 19.9,8.7 22.3,12.0 19.9,15.3 19.3,19.3 15.3,19.9 12.0,22.3 8.7,19.9 4.7,19.3 4.1,15.3 1.7,12.0 4.1,8.7 4.7,4.7 8.7,4.1" fill="#1D9BF0" stroke="#1D9BF0" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.8 12.3l2.8 2.8 5.6-6" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sr-only">Premium hesap</span></span></h1>
+                    <span class="text-body-md text-primary font-medium" th:text="${@gorunum.meslekDeneyim(profil.meslek?.ad, profil.deneyimYili)}">Mimar • 8 Yıl Deneyim</span><a th:if="${profil.kendisi and !profil.premium}" th:href="@{/premium}" class="block w-fit mt-1 text-label-lg text-primary hover:underline">Premium ol</a>
+                </div>
+                <a th:if="${profil.kendisi}" th:href="@{/profil/duzenle}"
+                   class="px-4 py-2 rounded-full border border-light-outline text-label-lg hover:bg-light-surface-container-low shrink-0">Profili Düzenle</a>
+                <div th:unless="${profil.kendisi}" class="flex items-center gap-2.5 shrink-0 flex-wrap justify-end">
+                    <form th:action="@{/kullanici/{k}/takip(k=${profil.kullaniciAdi})}" method="post">
+                        <th:block th:switch="${profil.takipDurumu}">
+                            <th:block th:case="'ONAYLANDI'">
+                                <input type="hidden" name="islem" value="cik">
+                                <button type="submit" data-takip-dugme class="px-5 py-2 rounded-full border border-light-outline text-label-lg hover:bg-light-surface-container-low transition-all">Takip Ediliyor</button>
+                            </th:block>
+                            <th:block th:case="'BEKLIYOR'">
+                                <input type="hidden" name="islem" value="cik">
+                                <button type="submit" data-takip-dugme class="px-5 py-2 rounded-full border border-light-outline text-label-lg hover:bg-light-surface-container-low transition-all">İstek Gönderildi</button>
+                            </th:block>
+                            <th:block th:case="*">
+                                <input type="hidden" name="islem" value="et">
+                                <button type="submit" data-takip-dugme class="px-5 py-2 rounded-full bg-primary text-on-primary font-headline text-label-lg hover:opacity-90 transition-all">Takip Et</button>
+                            </th:block>
+                        </th:block>
+                    </form>
+                    <a th:href="@{/mesajlar/{k}(k=${profil.kullaniciAdi})}"
+                       class="px-5 py-2 rounded-full border border-light-outline text-label-lg hover:bg-light-surface-container-low transition-colors">Mesaj At</a>
+                </div>
+            </div>
+            <p th:if="${profil.biyografi != null}" class="text-body-md text-light-on-surface-variant leading-relaxed whitespace-pre-line" th:text="${profil.biyografi}">Biyografi</p>
+            <div class="flex items-center gap-6 pt-1 text-body-md flex-wrap tabular-nums">
+                <span><strong th:text="${profil.gunlukSayisi}">142</strong> Günlük</span>
+                <th:block th:if="${profil.icerikGorunur}">
+                    <a th:href="@{/kullanici/{k}/takipciler(k=${profil.kullaniciAdi})}" class="hover:underline"><strong th:text="${profil.takipciSayisi}">486</strong> Takipçi</a>
+                    <a th:href="@{/kullanici/{k}/takip-edilenler(k=${profil.kullaniciAdi})}" class="hover:underline"><strong th:text="${profil.takipEdilenSayisi}">214</strong> Takip</a>
+                </th:block>
+                <th:block th:unless="${profil.icerikGorunur}">
+                    <span><strong th:text="${profil.takipciSayisi}">486</strong> Takipçi</span>
+                    <span><strong th:text="${profil.takipEdilenSayisi}">214</strong> Takip</span>
+                </th:block>
+            </div>
+        </div>
+
+        <div th:if="${!profil.icerikGorunur}" class="p-10 flex flex-col items-center text-center gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-light-surface-container-low flex items-center justify-center text-primary">
+                <svg th:replace="~{uygulama/parcalar :: simge('lock', 'text-[28px]')}"></svg>
+            </div>
+            <h2 class="font-headline text-title-md">Bu profil gizli</h2>
+            <p class="text-body-sm text-light-on-surface-variant max-w-sm">Günlüklerini görmek için takip isteği gönder; onaylandığında burada görünür.</p>
+        </div>
+
+        <th:block th:if="${profil.icerikGorunur}">
+            <div th:class="${profil.kendisi} ? 'grid grid-cols-4 border-b border-light-outline-variant text-label-lg' : 'grid grid-cols-3 border-b border-light-outline-variant text-label-lg'">
+                <a th:each="s : ${profil.kendisi} ? ${ {{'gunlukler','Günlükler'},{'yorumlar','Yorumlar'},{'yeniden','Yeniden Gönderiler'},{'takdirler','Takdirler'}} } : ${ {{'gunlukler','Günlükler'},{'yorumlar','Yorumlar'},{'yeniden','Yeniden Gönderiler'}} }"
+                   th:href="@{/kullanici/{k}(k=${profil.kullaniciAdi},sekme=${s[0]})}" th:text="${s[1]}"
+                   th:class="${sekme == s[0]} ? 'py-3.5 text-center text-primary font-headline border-b-2 border-primary' : 'py-3.5 text-center text-light-on-surface-variant hover:text-primary'">Günlükler</a>
+            </div>
+
+            <th:block th:if="${sekme == 'yorumlar'}">
+                <div th:if="${!#lists.isEmpty(yorumlar.icerik)}" class="divide-y divide-light-outline-variant" data-liste>
+                    <th:block th:replace="~{uygulama/parcalar :: profilYorumListesi}"></th:block>
+                </div>
+                <p th:if="${#lists.isEmpty(yorumlar.icerik)}" class="py-10 text-center text-body-md text-light-on-surface-variant">Henüz yorum yok.</p>
+            </th:block>
+            <th:block th:unless="${sekme == 'yorumlar'}">
+                <div th:if="${!#lists.isEmpty(gunlukler.icerik)}" class="divide-y divide-light-outline-variant" data-liste>
+                    <th:block th:replace="~{uygulama/parcalar :: gunlukListesi}"></th:block>
+                </div>
+                <p th:if="${#lists.isEmpty(gunlukler.icerik)}" class="py-10 text-center text-body-md text-light-on-surface-variant"
+                   th:text="${sekme == 'yeniden'} ? 'Henüz yeniden gönderi yok.' : (${sekme == 'takdirler'} ? 'Henüz takdir ettiğin bir günlük yok.' : 'Henüz günlük yok.')">Henüz günlük yok.</p>
+            </th:block>
+        </th:block>
+    </main>
+
+    <aside th:if="${!profil.kendisi and !#lists.isEmpty(profil.uzmanlikAlanlari)}" class="w-80 shrink-0 p-6 hidden lg:flex xl:hidden flex-col gap-5">
+        <div class="p-5 rounded-2xl bg-light-surface-container-low border border-light-outline-variant/60 flex flex-col gap-3">
+            <h3 class="font-headline text-label-lg">Uzmanlık Alanları</h3>
+            <div class="flex flex-wrap gap-2">
+                <span th:each="u : ${profil.uzmanlikAlanlari}" th:text="${u}" class="px-3 py-1 rounded-full bg-primary/10 text-primary text-label-sm">Mobil Mimari</span>
+            </div>
+        </div>
+    </aside>
+
+    <aside th:replace="~{uygulama/parcalar :: sagSutun(null, (${profil.kendisi} ? null : ${profil.uzmanlikAlanlari}))}"></aside>
+</div>
+<th:block th:replace="~{uygulama/parcalar :: aiAsistan}"></th:block>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>

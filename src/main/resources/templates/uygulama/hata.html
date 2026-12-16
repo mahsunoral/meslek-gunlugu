@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas((${durum == 404} ? 'Sayfa Bulunamadı' : 'Hata'))}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen"
+      th:with="baslik=${durum == 404} ? 'Sayfa Bulunamadı' : (${durum == 403} ? 'Erişim Yok' : 'Bir Hata Oluştu')">
+
+<th:block th:if="${false}"><th:block th:fragment="kart">
+    <div class="flex-1 flex items-start justify-start p-6 pt-16 md:p-10 md:pt-16 md:pl-16">
+        <div class="rounded-2xl border border-light-outline-variant bg-light-surface-container-lowest p-10 flex flex-col items-center text-center gap-3 max-w-md w-full" data-hata-karti>
+            <div class="w-14 h-14 rounded-2xl bg-light-surface-container-low flex items-center justify-center menu-etkin">
+                <svg th:replace="~{uygulama/parcalar :: simge((${durum == 403} ? 'lock' : 'explore_off'), 'text-[28px]')}"></svg>
+            </div>
+            <span class="font-headline text-xs font-bold tracking-widest uppercase menu-etkin" th:text="${durum}">404</span>
+            <h2 class="font-headline text-title-md" th:text="${mesaj != null} ? ${mesaj} : 'Aradığın sayfa bulunamadı'">Aradığın sayfa bulunamadı</h2>
+            <p class="text-body-sm text-light-on-surface-variant"
+               th:text="${durum == 404} ? 'Bağlantı değişmiş, kaldırılmış veya geçici olarak erişilemiyor olabilir.' : (${durum == 403} ? 'Bu içeriği görüntüleme iznin yok.' : 'Lütfen biraz sonra tekrar dene.')">
+                Bağlantı değişmiş, kaldırılmış veya geçici olarak erişilemiyor olabilir.
+            </p>
+            <div class="mt-2 flex items-center gap-3">
+                <a th:href="${ben != null} ? @{/} : @{/kesfet}" class="px-5 py-2.5 rounded-xl bg-[#1B4332] text-white font-headline text-label-md hover:opacity-95"
+                   th:text="${ben != null} ? 'Akışa Dön' : 'Keşfet\'e Dön'">Akışa Dön</a>
+                <button type="button" onclick="location.reload()" class="px-5 py-2.5 rounded-xl bg-light-surface-container-low text-light-on-surface font-headline text-label-md hover:opacity-90">Yenile</button>
+            </div>
+        </div>
+    </div>
+</th:block></th:block>
+
+<th:block th:if="${ben != null}">
+    <header th:replace="~{uygulama/parcalar :: mobilUst}"></header>
+    <div class="sayfa min-h-screen">
+        <th:block th:replace="~{uygulama/parcalar :: kenar('')}"></th:block>
+        <main class="flex-1 min-w-0 w-full flex flex-col">
+            <header th:replace="~{uygulama/parcalar :: baslikCubugu(${baslik})}"></header>
+            <th:block th:replace="~{uygulama/hata :: kart}"></th:block>
+        </main>
+    </div>
+    <th:block th:replace="~{uygulama/parcalar :: aiAsistan}"></th:block>
+</th:block>
+<th:block th:if="${ben == null}">
+    <header th:replace="~{uygulama/parcalar :: misafirUst(false)}"></header>
+    <main class="max-w-5xl w-full mx-auto flex flex-col">
+        <th:block th:replace="~{uygulama/hata :: kart}"></th:block>
+    </main>
+</th:block>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>

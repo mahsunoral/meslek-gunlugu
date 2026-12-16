@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas('Mesleğini Seç')}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex items-center justify-center p-4 md:p-10">
+  <form th:action="@{/meslek-sec}" method="post" data-meslek-sayfasi
+        class="w-full max-w-3xl max-h-[calc(100vh-2rem)] bg-light-surface rounded-3xl p-6 md:p-10 border border-light-outline-variant/60 shadow-xl flex flex-col gap-6">
+    <div class="text-center">
+      <h1 class="font-headline text-headline-md-mobile">Mesleğini Seç</h1>
+      <p class="text-body-md text-light-on-surface-variant mt-1">Akışını senin alanındaki ve ilgi duyduğun mesleklerle özelleştirelim.</p>
+    </div>
+    <p th:if="${hata != null}" class="px-4 py-3 rounded-xl bg-error/10 border border-error/30 text-body-sm text-error" th:text="${hata}">Hata</p>
+    <input type="text" data-meslek-ara placeholder="Meslek ara (örn. Mimar, Doktor, Öğretmen)..." aria-label="Meslek ara"
+           class="w-full px-4 py-3 rounded-xl bg-light-surface border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+    <input type="hidden" name="meslekId" data-meslek-girdi>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto pr-1 -mr-1 min-h-0" data-meslek-liste>
+      <button th:each="m : ${meslekler}" type="button" data-meslek-ogesi th:attr="data-id=${m.id},data-ad=${m.ad}" th:text="${m.ad}"
+              class="p-4 rounded-2xl bg-light-surface border border-light-outline-variant font-headline text-label-lg text-left hover:border-primary">Mimar</button>
+      <p data-meslek-yok class="hidden col-span-full text-center text-body-sm text-light-on-surface-variant py-6">Bu aramayla eşleşen meslek yok.</p>
+    </div>
+    <div class="flex items-center justify-between gap-3 pt-2">
+      <a th:href="@{/giris(sekme='kayit')}" class="text-label-lg text-light-on-surface-variant hover:text-light-on-surface">← Geri</a>
+      <button type="submit" data-meslek-devam disabled
+              class="px-8 py-3 rounded-xl bg-primary text-on-primary font-headline text-label-lg disabled:opacity-50 disabled:cursor-not-allowed">Devam Et</button>
+    </div>
+  </form>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>

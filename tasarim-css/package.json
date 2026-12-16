@@ -1,0 +1,14 @@
+{
+  "name": "meslek-gunlugu-tasarim-css",
+  "private": true,
+  "description": "Web arayuzunun CSS dosyasini (static/css/uygulama.css) tasarimdaki Tailwind ayarlariyla uretir.",
+  "scripts": {
+    "derle": "tailwindcss -c tailwind.config.js -i giris.css -o ../src/main/resources/static/css/uygulama.css --minify",
+    "izle": "tailwindcss -c tailwind.config.js -i giris.css -o ../src/main/resources/static/css/uygulama.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/container-queries": "0.1.1",
+    "@tailwindcss/forms": "0.5.11",
+    "tailwindcss": "3.4.19"
+  }
+}

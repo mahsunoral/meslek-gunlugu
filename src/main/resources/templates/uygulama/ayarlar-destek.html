@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas('Uygulama ve Destek')}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen">
+<header th:replace="~{uygulama/parcalar :: mobilUst}"></header>
+<div class="sayfa min-h-screen">
+    <th:block th:replace="~{uygulama/parcalar :: kenar('ayarlar')}"></th:block>
+
+    <main class="flex-1 min-w-0 max-w-3xl xl:max-w-[960px] md:border-r border-light-outline-variant flex flex-col">
+        <header class="sayfa-basligi">
+            <div class="flex items-center gap-2 min-w-0">
+            <a th:href="@{/ayarlar}" aria-label="Ayarlar’a dön" title="Ayarlar’a dön" class="p-1.5 -ml-1.5 rounded-full text-light-on-surface hover:bg-light-surface-container-low">
+                <svg th:replace="~{uygulama/parcalar :: simge('arrow_back', 'text-[22px]')}"></svg>
+            </a>
+            <h1>Uygulama ve Destek</h1>
+            </div>
+        </header>
+        <div class="p-5 md:p-10 flex flex-col gap-6">
+        <div class="p-6 rounded-3xl bg-light-surface-container-low border border-light-outline-variant/60 flex flex-col gap-4">
+            <div class="flex justify-between items-center"><span class="font-medium">Sürüm</span><span class="text-body-sm text-light-on-surface-variant">Web v1.0.0</span></div>
+            <div class="flex justify-between items-center pt-3 border-t border-light-outline-variant/50"><span class="font-medium">Destek E-postası</span><a href="mailto:destek@meslekgunlugu.com" class="text-body-sm text-primary hover:underline">destek@meslekgunlugu.com</a></div>
+        </div>
+        </div>
+    </main>
+    <aside th:replace="~{uygulama/parcalar :: sagSutun(null, null)}"></aside>
+</div>
+<th:block th:replace="~{uygulama/parcalar :: aiAsistan}"></th:block>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>

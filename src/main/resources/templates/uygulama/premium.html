@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas('Premium Hesap')}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen">
+<header th:replace="~{uygulama/parcalar :: mobilUst}"></header>
+<div class="sayfa min-h-screen">
+    <th:block th:replace="~{uygulama/parcalar :: kenar('profil')}"></th:block>
+
+    <main class="flex-1 min-w-0 max-w-3xl xl:max-w-[960px] md:border-r border-light-outline-variant flex flex-col">
+        <header class="sayfa-basligi">
+            <div class="flex items-center gap-2 min-w-0">
+            <a th:href="@{/profil}" aria-label="Profile dön" title="Profile dön" class="p-1.5 -ml-1.5 rounded-full text-light-on-surface hover:bg-light-surface-container-low">
+                <svg th:replace="~{uygulama/parcalar :: simge('arrow_back', 'text-[22px]')}"></svg>
+            </a>
+            <h1>Premium Hesap</h1>
+            </div>
+        </header>
+        <div class="p-5 md:p-10 flex flex-col gap-6">
+        <div class="p-6 rounded-3xl bg-light-surface-container-low border border-light-outline-variant/60 flex flex-col items-center text-center gap-4">
+            <svg class="w-14 h-14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.0,1.7 15.3,4.1 19.3,4.7 19.9,8.7 22.3,12.0 19.9,15.3 19.3,19.3 15.3,19.9 12.0,22.3 8.7,19.9 4.7,19.3 4.1,15.3 1.7,12.0 4.1,8.7 4.7,4.7 8.7,4.1" fill="#1D9BF0" stroke="#1D9BF0" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.8 12.3l2.8 2.8 5.6-6" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h2 class="font-headline text-headline-md-mobile">Meslek Günlüğü Premium</h2>
+            <p class="text-body-md text-light-on-surface-variant leading-relaxed">Premium üyeler profillerinde adlarının yanında mavi Premium rozetiyle görünür. Üyelik hesabına kalıcı olarak tanımlanır.</p>
+            <div class="flex flex-col items-center gap-2 pt-3 border-t border-light-outline-variant/50 w-full">
+                <span class="text-body-sm text-light-on-surface-variant">Profilinde böyle görünecek</span>
+                <span class="font-headline text-headline-md-mobile"><th:block th:text="${profil.adSoyad}">Ahmet Yılmaz</th:block><svg class="simge ml-1" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.0,1.7 15.3,4.1 19.3,4.7 19.9,8.7 22.3,12.0 19.9,15.3 19.3,19.3 15.3,19.9 12.0,22.3 8.7,19.9 4.7,19.3 4.1,15.3 1.7,12.0 4.1,8.7 4.7,4.7 8.7,4.1" fill="#1D9BF0" stroke="#1D9BF0" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.8 12.3l2.8 2.8 5.6-6" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+            <p th:if="${profil.premium}" class="font-medium text-primary">Hesabın Premium</p>
+            <form th:unless="${profil.premium}" th:action="@{/premium/satin-al}" method="post">
+                <button type="submit" class="px-5 py-2 rounded-full bg-primary text-on-primary font-headline text-label-lg hover:opacity-90 transition-all">Premium Satın Al</button>
+            </form>
+        </div>
+        </div>
+    </main>
+    <aside th:replace="~{uygulama/parcalar :: sagSutun(null, null)}"></aside>
+</div>
+<th:block th:replace="~{uygulama/parcalar :: aiAsistan}"></th:block>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>

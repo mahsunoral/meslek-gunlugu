@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas('Yeni Şifre Belirle')}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen flex items-center justify-center p-4 md:p-10">
+  <div class="w-full max-w-md bg-light-surface-container-low rounded-3xl p-8 border border-light-outline-variant/60 flex flex-col gap-6">
+    <div class="flex flex-col items-center text-center gap-2">
+      <img th:src="@{/img/logo.png}" alt="Günlük" class="w-16 h-16 object-contain">
+      <h1 class="font-headline text-headline-md-mobile">Yeni Şifre Belirle</h1>
+      <p class="text-body-sm text-light-on-surface-variant">Hesabın için yeni bir şifre belirle.</p>
+    </div>
+    <p th:if="${hata != null}" class="px-4 py-3 rounded-xl bg-error/10 border border-error/30 text-body-sm text-error" data-form-hata th:text="${hata}">Hata</p>
+    <form th:action="@{/sifre-sifirlama/onay}" method="post" class="flex flex-col gap-4">
+      <input type="hidden" name="email" th:value="${email}" th:if="${email != null and email != ''}">
+      <div th:if="${email == null or email == ''}" class="flex flex-col gap-1.5">
+        <label for="email" class="text-label-sm text-light-on-surface-variant">E-posta Adresi</label>
+        <input type="email" id="email" name="email" placeholder="ornek@meslekgunlugu.com" required autocomplete="email" class="w-full px-4 py-3 rounded-xl bg-light-surface border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+      </div>
+      <input type="hidden" name="kod" th:value="${kod}" th:if="${kod != null and kod != ''}">
+      <div th:if="${kod == null or kod == ''}" class="flex flex-col gap-1.5">
+        <label for="kod" class="text-label-sm text-light-on-surface-variant">Doğrulama Kodu</label>
+        <input type="text" id="kod" name="kod" inputmode="numeric" maxlength="6" placeholder="6 haneli kod" required autocomplete="one-time-code" class="w-full px-4 py-3 rounded-xl bg-light-surface border border-light-outline-variant text-body-md focus:outline-none focus:border-primary tracking-widest">
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="yeniSifre" class="text-label-sm text-light-on-surface-variant">Yeni Şifre</label>
+        <input type="password" id="yeniSifre" name="yeniSifre" placeholder="En az 6 karakter" required minlength="6" maxlength="72" autocomplete="new-password" class="w-full px-4 py-3 rounded-xl bg-light-surface border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label for="yeniSifreTekrar" class="text-label-sm text-light-on-surface-variant">Yeni Şifre (Tekrar)</label>
+        <input type="password" id="yeniSifreTekrar" name="yeniSifreTekrar" placeholder="Şifreni tekrar yaz" required minlength="6" maxlength="72" autocomplete="new-password" class="w-full px-4 py-3 rounded-xl bg-light-surface border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+      </div>
+      <button type="submit" class="w-full py-3.5 rounded-xl bg-primary text-on-primary font-headline text-label-lg">Şifreyi Güncelle</button>
+    </form>
+    <a th:href="@{/giris}" class="text-center text-label-sm text-primary hover:underline">← Giriş ekranına dön</a>
+  </div>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>
