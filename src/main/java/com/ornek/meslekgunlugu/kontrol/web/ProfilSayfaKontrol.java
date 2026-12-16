@@ -9,6 +9,7 @@ import com.ornek.meslekgunlugu.dto.ProfilYanit;
 import com.ornek.meslekgunlugu.servis.GunlukServis;
 import com.ornek.meslekgunlugu.servis.KullaniciServis;
 import com.ornek.meslekgunlugu.servis.MeslekServis;
+import com.ornek.meslekgunlugu.servis.OdemeServis;
 import com.ornek.meslekgunlugu.servis.ProfilServis;
 import com.ornek.meslekgunlugu.servis.TakipServis;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,6 +23,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -36,15 +38,18 @@ public class ProfilSayfaKontrol {
     private final GunlukServis gunlukServis;
     private final TakipServis takipServis;
     private final MeslekServis meslekServis;
+    private final OdemeServis odemeServis;
     private final WebOrtakModel ortakModel;
 
     public ProfilSayfaKontrol(KullaniciServis kullaniciServis, ProfilServis profilServis, GunlukServis gunlukServis,
-                              TakipServis takipServis, MeslekServis meslekServis, WebOrtakModel ortakModel) {
+                              TakipServis takipServis, MeslekServis meslekServis, OdemeServis odemeServis,
+                              WebOrtakModel ortakModel) {
         this.kullaniciServis = kullaniciServis;
         this.profilServis = profilServis;
         this.gunlukServis = gunlukServis;
         this.takipServis = takipServis;
         this.meslekServis = meslekServis;
+        this.odemeServis = odemeServis;
         this.ortakModel = ortakModel;
     }
 
@@ -255,17 +260,32 @@ public class ProfilSayfaKontrol {
     }
 
     @GetMapping("/premium")
-    public String premium(Principal principal, Model model) {
+    public String premium(@RequestParam(required = false) String odeme, Principal principal, Model model) {
+        if ("basarili".equals(odeme))
+            model.addAttribute("bilgi", "Ödemen alındı, Premium üyeliğin etkinleştirildi");
+        else if ("hata".equals(odeme))
+            model.addAttribute("hata", "Ödeme tamamlanamadı, kartından ücret alınmadıysa tekrar deneyebilirsin");
         model.addAttribute("profil", profilServis.profilim(principal.getName()));
+        model.addAttribute("premiumFiyati", odemeServis.getPremiumFiyati());
         ortakModel.sagSutunuDoldur(principal.getName(), model);
         return "uygulama/premium";
     }
 
     @PostMapping("/premium/satin-al")
-    public String premiumSatinAl(Principal principal, RedirectAttributes yonlendirme) {
-        profilServis.premiumSatinAl(principal.getName());
-        yonlendirme.addFlashAttribute("bilgi", "Premium üyeliğin etkinleştirildi");
-        return "redirect:/profil";
+    public String premiumSatinAl(@RequestParam(required = false) String tcKimlikNo,
+                                 @RequestParam(required = false) String telefon,
+                                 @RequestParam(required = false) String adres,
+                                 @RequestParam(required = false) String sehir,
+                                 Principal principal, HttpServletRequest istek) {
+        String donusAdresi = ServletUriComponentsBuilder.fromContextPath(istek)
+                .path("/premium/odeme-sonuc").toUriString();
+        return "redirect:" + odemeServis.premiumOdemeBaslat(principal.getName(), tcKimlikNo, telefon, adres, sehir,
+                donusAdresi, istek.getRemoteAddr());
+    }
+
+    @PostMapping("/premium/odeme-sonuc")
+    public String premiumOdemeSonuc(@RequestParam(required = false) String token) {
+        return odemeServis.premiumOdemeTamamla(token) ? "redirect:/premium?odeme=basarili" : "redirect:/premium?odeme=hata";
     }
 
     @GetMapping("/ayarlar/destek")

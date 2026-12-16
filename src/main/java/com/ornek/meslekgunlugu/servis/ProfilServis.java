@@ -231,21 +231,6 @@ public class ProfilServis {
     }
 
     @Transactional
-    public void premiumSatinAl(String email) {
-        Kullanici kullanici = kullaniciServis.emailIleGetir(email);
-        if (kullanici.isPremium())
-            throw new GecersizIstekIstisnasi("Hesabın zaten Premium");
-        if (!odemeTamamlandi(kullanici))
-            throw new GecersizIstekIstisnasi("Ödeme altyapısı henüz bağlanmadığı için satın alma tamamlanamadı");
-        kullanici.setPremium(true);
-        kullaniciRepository.save(kullanici);
-    }
-
-    private boolean odemeTamamlandi(Kullanici kullanici) {
-        return false;
-    }
-
-    @Transactional
     public KullaniciAyar ayarGetirVeyaOlustur(Kullanici kullanici) {
         KullaniciAyar ayar = kullaniciAyarRepository.findByKullanici(kullanici);
         if (ayar == null) {

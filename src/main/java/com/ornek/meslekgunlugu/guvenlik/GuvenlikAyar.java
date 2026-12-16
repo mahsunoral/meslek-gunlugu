@@ -66,7 +66,8 @@ public class GuvenlikAyar {
     @Bean
     @Order(3)
     public SecurityFilterChain webFilterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(yetki -> yetki
+        http.csrf(csrf -> csrf.ignoringRequestMatchers("/premium/odeme-sonuc"))
+            .authorizeHttpRequests(yetki -> yetki
                 .requestMatchers(HttpMethod.GET, "/gunluk/yeni").authenticated()
                 .requestMatchers(HttpMethod.GET, "/", "/kesfet", "/arama", "/arama/oneriler", "/kullanici/*", "/gunluk/*").permitAll()
                 .requestMatchers(
@@ -75,6 +76,7 @@ public class GuvenlikAyar {
                         "/meslek-sec",
                         "/sifre-sifirlama",
                         "/sifre-sifirlama/**",
+                        "/premium/odeme-sonuc",
                         "/css/**",
                         "/js/**",
                         "/fonts/**",
