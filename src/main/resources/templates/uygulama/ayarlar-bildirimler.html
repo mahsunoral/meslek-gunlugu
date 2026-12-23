@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas('Bildirim Tercihleri')}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen">
+<header th:replace="~{uygulama/parcalar :: mobilUst}"></header>
+<div class="sayfa min-h-screen">
+    <th:block th:replace="~{uygulama/parcalar :: kenar('ayarlar')}"></th:block>
+
+    <main class="flex-1 min-w-0 max-w-3xl xl:max-w-[960px] md:border-r border-light-outline-variant flex flex-col">
+        <header class="sayfa-basligi">
+            <div class="flex items-center gap-2 min-w-0">
+            <a th:href="@{/ayarlar}" aria-label="Ayarlar’a dön" title="Ayarlar’a dön" class="p-1.5 -ml-1.5 rounded-full text-light-on-surface hover:bg-light-surface-container-low">
+                <svg th:replace="~{uygulama/parcalar :: simge('arrow_back', 'text-[22px]')}"></svg>
+            </a>
+            <h1>Bildirimler</h1>
+            </div>
+        </header>
+        <div class="p-5 md:p-10 flex flex-col gap-6">
+        <div class="rounded-3xl bg-light-surface-container-low border border-light-outline-variant/60 divide-y divide-light-outline-variant/60 overflow-hidden">
+            <form th:action="@{/ayarlar/bildirimler}" method="post" class="px-6 py-5 flex items-center justify-between">
+                <input type="hidden" name="tur" value="yorum">
+                <input type="hidden" name="acik" th:value="${!ayar.yorumBildirimi}">
+                <div class="flex items-center gap-3">
+                    <svg th:replace="~{uygulama/parcalar :: simge('chat_bubble', 'text-[22px] text-primary')}"></svg>
+                    <span class="text-body-md font-medium">Yorum Bildirimleri</span>
+                </div>
+                <button type="submit" role="switch" th:attr="aria-checked=${ayar.yorumBildirimi}" aria-label="Yorum Bildirimleri"
+                        th:class="${ayar.yorumBildirimi} ? 'w-11 h-6 rounded-full bg-primary relative transition-colors duration-200 shrink-0' : 'w-11 h-6 rounded-full bg-light-outline relative transition-colors duration-200 shrink-0'">
+                    <span th:class="${ayar.yorumBildirimi} ? 'block w-4 h-4 rounded-full bg-white absolute top-1 left-1 translate-x-5 transition-transform duration-200' : 'block w-4 h-4 rounded-full bg-white absolute top-1 left-1 transition-transform duration-200'"></span>
+                </button>
+            </form>
+            <form th:action="@{/ayarlar/bildirimler}" method="post" class="px-6 py-5 flex items-center justify-between">
+                <input type="hidden" name="tur" value="takdir">
+                <input type="hidden" name="acik" th:value="${!ayar.takdirBildirimi}">
+                <div class="flex items-center gap-3">
+                    <svg class="simge w-[22px] h-[22px] text-primary" aria-hidden="true"><use href="/img/simgeler.svg#takdir"></use></svg>
+                    <span class="text-body-md font-medium">Takdir Bildirimleri</span>
+                </div>
+                <button type="submit" role="switch" th:attr="aria-checked=${ayar.takdirBildirimi}" aria-label="Takdir Bildirimleri"
+                        th:class="${ayar.takdirBildirimi} ? 'w-11 h-6 rounded-full bg-primary relative transition-colors duration-200 shrink-0' : 'w-11 h-6 rounded-full bg-light-outline relative transition-colors duration-200 shrink-0'">
+                    <span th:class="${ayar.takdirBildirimi} ? 'block w-4 h-4 rounded-full bg-white absolute top-1 left-1 translate-x-5 transition-transform duration-200' : 'block w-4 h-4 rounded-full bg-white absolute top-1 left-1 transition-transform duration-200'"></span>
+                </button>
+            </form>
+            <form th:action="@{/ayarlar/bildirimler}" method="post" class="px-6 py-5 flex items-center justify-between">
+                <input type="hidden" name="tur" value="mesaj">
+                <input type="hidden" name="acik" th:value="${!ayar.mesajBildirimi}">
+                <div class="flex items-center gap-3">
+                    <svg th:replace="~{uygulama/parcalar :: simge('mail', 'text-[22px] text-primary')}"></svg>
+                    <span class="text-body-md font-medium">Mesaj Bildirimleri</span>
+                </div>
+                <button type="submit" role="switch" th:attr="aria-checked=${ayar.mesajBildirimi}" aria-label="Mesaj Bildirimleri"
+                        th:class="${ayar.mesajBildirimi} ? 'w-11 h-6 rounded-full bg-primary relative transition-colors duration-200 shrink-0' : 'w-11 h-6 rounded-full bg-light-outline relative transition-colors duration-200 shrink-0'">
+                    <span th:class="${ayar.mesajBildirimi} ? 'block w-4 h-4 rounded-full bg-white absolute top-1 left-1 translate-x-5 transition-transform duration-200' : 'block w-4 h-4 rounded-full bg-white absolute top-1 left-1 transition-transform duration-200'"></span>
+                </button>
+            </form>
+        </div>
+        </div>
+    </main>
+    <aside th:replace="~{uygulama/parcalar :: sagSutun(null, null)}"></aside>
+</div>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>

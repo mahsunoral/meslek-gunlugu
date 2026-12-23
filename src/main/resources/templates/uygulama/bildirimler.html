@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas('Bildirimler')}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen">
+<header th:replace="~{uygulama/parcalar :: mobilUst}"></header>
+<div class="sayfa min-h-screen"
+     th:with="hicYok=${filtre == 'tumu' and #lists.isEmpty(bildirimler.icerik)}">
+    <th:block th:replace="~{uygulama/parcalar :: kenar('bildirimler')}"></th:block>
+
+    <main th:if="${hicYok}" class="flex-1 min-w-0 max-w-3xl xl:max-w-[960px] md:border-r border-light-outline-variant flex flex-col">
+        <header th:replace="~{uygulama/parcalar :: baslikCubugu('Bildirimler')}"></header>
+        <div th:replace="~{uygulama/parcalar :: bosDurum('notifications', 'Şimdilik yeni bildirim yok', 'Günlüklerine gelen takdirler, yorumlar ve yeni takipçilerin burada görünecek. Paylaştıkça bildirimler de gelmeye başlar.', 'Günlük Yaz', '/gunluk/yeni', false, 'bildirim')}"></div>
+    </main>
+
+    <th:block th:unless="${hicYok}">
+        <main class="flex-1 min-w-0 max-w-3xl xl:max-w-[960px] md:border-r border-light-outline-variant flex flex-col">
+            <header class="sayfa-basligi">
+                <h1>Bildirimler</h1>
+                <form th:action="@{/bildirimler/okundu}" method="post" class="shrink-0">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-light-surface-container-low border border-light-outline-variant text-label-sm hover:border-primary">Tümünü okundu say</button>
+                </form>
+            </header>
+            <div class="p-6 md:p-8 flex flex-col gap-6">
+            <p class="text-body-sm text-light-on-surface-variant -mb-2">Son etkileşimler ve meslektaş hareketleri</p>
+            <div class="flex gap-2 flex-wrap">
+                <a th:each="f : ${ {{'tumu','Tümü'},{'yorumlar','Yorumlar'},{'takdirler','Takdirler'}} }"
+                   th:href="@{/bildirimler(filtre=${f[0]})}" th:text="${f[1]}"
+                   th:class="${filtre == f[0]} ? 'hap hap-acik' : 'hap hap-kapali'">Tümü</a>
+            </div>
+            <div th:if="${!#lists.isEmpty(bildirimler.icerik)}" class="flex flex-col gap-3">
+                <th:block th:replace="~{uygulama/parcalar :: bildirimListesi}"></th:block>
+            </div>
+            <p th:if="${#lists.isEmpty(bildirimler.icerik)}" class="py-10 text-center text-body-md text-light-on-surface-variant">Bu filtrede bildirim yok.</p>
+            </div>
+        </main>
+    </th:block>
+    <aside th:replace="~{uygulama/parcalar :: sagSutun(null, null)}"></aside>
+</div>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>

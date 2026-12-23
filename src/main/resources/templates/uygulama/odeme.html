@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas('Ödeme')}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen">
+<header th:replace="~{uygulama/parcalar :: mobilUst}"></header>
+<div class="sayfa min-h-screen">
+    <th:block th:replace="~{uygulama/parcalar :: kenar('profil')}"></th:block>
+
+    <main class="flex-1 min-w-0 max-w-3xl xl:max-w-[960px] md:border-r border-light-outline-variant flex flex-col">
+        <header class="sayfa-basligi">
+            <div class="flex items-center gap-2 min-w-0">
+            <a th:href="${siparis == null} ? @{/profil} : @{/odeme}" aria-label="Geri dön" title="Geri dön" class="p-1.5 -ml-1.5 rounded-full text-light-on-surface hover:bg-light-surface-container-low">
+                <svg th:replace="~{uygulama/parcalar :: simge('arrow_back', 'text-[22px]')}"></svg>
+            </a>
+            <h1 th:text="${siparis == null} ? 'Premium Hesap' : 'Ödeme ve Sipariş Onayı'">Premium Hesap</h1>
+            </div>
+        </header>
+        <div class="p-5 md:p-10 flex flex-col gap-6">
+        <div th:if="${siparis == null}" class="p-6 rounded-3xl bg-light-surface-container-low border border-light-outline-variant/60 flex flex-col items-center text-center gap-4">
+            <svg class="w-14 h-14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.0,1.7 15.3,4.1 19.3,4.7 19.9,8.7 22.3,12.0 19.9,15.3 19.3,19.3 15.3,19.9 12.0,22.3 8.7,19.9 4.7,19.3 4.1,15.3 1.7,12.0 4.1,8.7 4.7,4.7 8.7,4.1" fill="#1D9BF0" stroke="#1D9BF0" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.8 12.3l2.8 2.8 5.6-6" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h2 class="font-headline text-headline-md-mobile">Meslek Günlüğü Premium</h2>
+            <p class="text-body-md text-light-on-surface-variant leading-relaxed">Premium üyeler daha uzun (10.000 karaktere kadar) ve daha görselli (4 fotoğrafa kadar) günlük paylaşır, profillerinde mavi Premium rozetiyle görünür. Üyelik hesabına kalıcı olarak tanımlanır.</p>
+            <div class="flex flex-col items-center gap-2 pt-3 border-t border-light-outline-variant/50 w-full">
+                <span class="text-body-sm text-light-on-surface-variant">Profilinde böyle görünecek</span>
+                <span class="font-headline text-headline-md-mobile"><th:block th:text="${profil.adSoyad}">Ahmet Yılmaz</th:block><svg class="simge ml-1" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.0,1.7 15.3,4.1 19.3,4.7 19.9,8.7 22.3,12.0 19.9,15.3 19.3,19.3 15.3,19.9 12.0,22.3 8.7,19.9 4.7,19.3 4.1,15.3 1.7,12.0 4.1,8.7 4.7,4.7 8.7,4.1" fill="#1D9BF0" stroke="#1D9BF0" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.8 12.3l2.8 2.8 5.6-6" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+            <p th:if="${profil.premium}" class="font-medium text-primary">Hesabın Premium</p>
+            <form th:unless="${profil.premium}" th:action="@{/odeme}" method="post" class="w-full flex flex-col gap-4 pt-3 border-t border-light-outline-variant/50 text-left">
+                <div class="flex flex-col gap-1.5">
+                    <label for="tcKimlikNo" class="text-label-sm text-light-on-surface-variant">TC Kimlik No</label>
+                    <input type="text" id="tcKimlikNo" name="tcKimlikNo" required inputmode="numeric" pattern="[1-9][0-9]{10}" maxlength="11" autocomplete="off"
+                           title="11 haneli TC kimlik numarası"
+                           class="px-4 py-3 rounded-xl bg-light-surface border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <label for="telefon" class="text-label-sm text-light-on-surface-variant">Telefon (isteğe bağlı)</label>
+                    <input type="tel" id="telefon" name="telefon" maxlength="20" autocomplete="tel" placeholder="+905xxxxxxxxx"
+                           class="px-4 py-3 rounded-xl bg-light-surface border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <label for="adres" class="text-label-sm text-light-on-surface-variant">Adres</label>
+                    <textarea id="adres" name="adres" rows="2" required maxlength="200" autocomplete="street-address"
+                              class="px-4 py-3 rounded-xl bg-light-surface border border-light-outline-variant text-body-md resize-none focus:outline-none focus:border-primary"></textarea>
+                </div>
+                <div class="flex items-center justify-between font-headline text-headline-md-mobile">
+                    <span>Toplam:</span>
+                    <span th:text="${#numbers.formatDecimal(premiumFiyati, 1, 'POINT', 2, 'COMMA')} + ' TL'">100,00 TL</span>
+                </div>
+                <button type="submit" class="self-center px-5 py-2 rounded-full bg-primary text-on-primary font-headline text-label-lg hover:opacity-90 transition-all">Ödemeye Geç</button>
+            </form>
+        </div>
+        <div th:if="${siparis != null}" class="p-6 rounded-3xl bg-light-surface-container-low border border-light-outline-variant/60 flex flex-col gap-4">
+            <h2 class="font-headline text-headline-md-mobile">Sipariş Özeti</h2>
+            <div th:each="urun : ${urunler}" class="flex flex-col gap-1.5 text-body-md pb-3 border-b border-light-outline-variant/50">
+                <span class="font-medium" th:text="${urun.urunAdi}">Meslek Günlüğü Premium</span>
+                <div class="flex justify-between">
+                    <span class="text-light-on-surface-variant">Adet:</span>
+                    <span th:text="${urun.adet}">1</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-light-on-surface-variant">Birim Fiyat:</span>
+                    <span th:text="${#numbers.formatDecimal(urun.birimFiyat, 1, 'POINT', 2, 'COMMA')} + ' TL'">100,00 TL</span>
+                </div>
+                <div class="flex justify-between font-medium">
+                    <span>Ara Toplam:</span>
+                    <span th:text="${#numbers.formatDecimal(urun.araToplam, 1, 'POINT', 2, 'COMMA')} + ' TL'">100,00 TL</span>
+                </div>
+            </div>
+            <div class="flex items-center justify-between font-headline text-headline-md-mobile">
+                <span>Genel Toplam:</span>
+                <span th:text="${#numbers.formatDecimal(siparis.toplamTutar, 1, 'POINT', 2, 'COMMA')} + ' TL'">100,00 TL</span>
+            </div>
+            <h2 class="font-headline text-headline-md-mobile">Kart ile Ödeme</h2>
+            <div id="iyzipay-checkout-form" class="responsive"></div>
+            <th:block th:utext="${odemeFormu}"></th:block>
+        </div>
+        </div>
+    </main>
+    <aside th:replace="~{uygulama/parcalar :: sagSutun(null, null)}"></aside>
+</div>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>

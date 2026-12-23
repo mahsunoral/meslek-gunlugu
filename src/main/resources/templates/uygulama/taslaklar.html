@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas('Taslaklar')}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen">
+<header th:replace="~{uygulama/parcalar :: mobilUst}"></header>
+<div class="sayfa min-h-screen">
+    <th:block th:replace="~{uygulama/parcalar :: kenar('taslaklar')}"></th:block>
+
+    <main th:if="${#lists.isEmpty(taslaklar)}" class="flex-1 min-w-0 max-w-3xl xl:max-w-[960px] md:border-r border-light-outline-variant flex flex-col">
+        <header th:replace="~{uygulama/parcalar :: baslikCubugu('Taslaklar')}"></header>
+        <div th:replace="~{uygulama/parcalar :: bosDurum('edit_note', 'Henüz taslağın yok', 'Yarım bıraktığın günlüklerin burada güvenle saklanır. İlk notunu yazarak başlayabilirsin.', 'Yeni Günlük Yaz', '/gunluk/yeni', false, 'taslak')}"></div>
+    </main>
+
+    <main th:unless="${#lists.isEmpty(taslaklar)}" class="flex-1 min-w-0 max-w-3xl xl:max-w-[960px] md:border-r border-light-outline-variant flex flex-col">
+        <header class="sayfa-basligi">
+            <h1>Taslaklar</h1>
+            <a th:href="@{/gunluk/yeni}" class="px-5 py-2 rounded-xl bg-primary text-on-primary font-headline text-label-lg shrink-0">Yeni Taslak</a>
+        </header>
+        <div class="p-5 md:p-10 flex flex-col gap-6">
+        <div class="divide-y divide-light-outline-variant max-w-2xl">
+            <article th:each="t : ${taslaklar}" class="p-6 flex flex-col gap-3.5" data-taslak>
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span th:replace="~{uygulama/parcalar :: avatar(${t.yazar.adSoyad}, ${t.yazar.profilFotoUrl}, ${t.yazar.id}, 'w-10 h-10 text-label-md')}"></span>
+                        <div class="flex flex-col min-w-0">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="font-headline text-title-md truncate" th:text="${t.yazar.adSoyad}">Ahmet Yılmaz</span>
+                                <span class="text-body-sm text-light-on-surface-variant truncate" th:text="'@' + ${t.yazar.kullaniciAdi}">@ahmetyilmaz</span>
+                            </div>
+                            <span class="text-label-sm text-secondary"
+                                  th:text="'Taslak · ' + ${@gorunum.once(t.guncellemeZamani != null ? t.guncellemeZamani : t.olusturmaZamani)}">Taslak · 2 saat önce</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <form th:action="@{/taslak/{id}/sil(id=${t.id})}" method="post"
+                              data-onay="Bu taslak kalıcı olarak silinir." data-onay-baslik="Taslak silinsin mi?" data-onay-dugme="Sil">
+                            <button type="submit" class="px-3.5 py-1.5 rounded-xl text-label-sm text-light-on-surface-variant hover:text-secondary">Sil</button>
+                        </form>
+                        <a th:href="@{/taslak/{id}(id=${t.id})}" class="px-4 py-1.5 rounded-xl bg-primary text-on-primary text-label-sm">Düzenle</a>
+                    </div>
+                </div>
+                <a th:href="@{/taslak/{id}(id=${t.id})}" class="block">
+                    <p th:if="${t.icerik != null and !#strings.isEmpty(t.icerik)}" class="text-body-md leading-relaxed whitespace-pre-line line-clamp-4"><strong th:if="${@gorunum.baslik(t.icerik) != null}" th:text="${@gorunum.baslik(t.icerik)}">Başlık:</strong><th:block th:text="${@gorunum.govde(t.icerik)}"> Metin</th:block></p>
+                    <p th:if="${t.icerik == null or #strings.isEmpty(t.icerik)}" class="text-body-md text-light-on-surface-variant">Fotoğraf</p>
+                </a>
+                <div th:if="${t.fotoUrl != null}" class="rounded-2xl overflow-hidden border border-light-outline-variant">
+                    <img th:src="${t.fotoUrl}" alt="Taslak fotoğrafı" class="w-full h-40 object-cover" loading="lazy">
+                </div>
+            </article>
+        </div>
+        </div>
+    </main>
+    <aside th:replace="~{uygulama/parcalar :: sagSutun(null, null)}"></aside>
+</div>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>

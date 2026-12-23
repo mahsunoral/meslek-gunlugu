@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas('Keşfet')}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen">
+<header th:replace="~{uygulama/parcalar :: mobilUst}"></header>
+<div class="sayfa min-h-screen">
+    <th:block th:replace="~{uygulama/parcalar :: kenar('arama')}"></th:block>
+
+    <main class="flex-1 min-w-0 max-w-3xl xl:max-w-[960px] md:border-r border-light-outline-variant flex flex-col"
+          data-arama-sayfasi th:attr="data-taban=${aramaYolu},data-sekme=${sekme},data-q=${q}">
+        <header class="sayfa-basligi">
+            <h1>Keşfet</h1>
+            <a th:href="@{/arama(sekme=${sekme})}" class="vurgu text-label-lg hover:underline">Sıfırla</a>
+        </header>
+        <div class="p-6 flex flex-col gap-5">
+        <form th:action="@{/arama}" method="get" class="relative">
+            <input type="hidden" name="sekme" th:value="${sekme}">
+            <input type="hidden" name="meslekId" th:value="${meslekParametresi}">
+            <svg th:replace="~{uygulama/parcalar :: simge('search', 'text-[20px] absolute left-4 top-1/2 -translate-y-1/2 text-light-on-surface-variant')}"></svg>
+            <input type="text" name="q" th:value="${q}" placeholder="Meslek, kişi veya @kullanıcıadı ara..." aria-label="Ara"
+                   data-kullanici-oneri autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list"
+                   class="w-full pl-11 pr-4 py-3 rounded-xl bg-light-surface-container-low border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+            <div data-oneri-kutusu role="listbox" aria-label="Kişi önerileri"
+                 class="hidden absolute left-0 right-0 top-full mt-2 z-40 rounded-2xl bg-light-surface border border-light-outline-variant shadow-xl py-2 max-h-[420px] overflow-y-auto"></div>
+        </form>
+        <div class="flex items-center justify-between gap-2.5 flex-wrap">
+            <button type="button" data-meslek-ac
+                    th:class="${seciliMeslek != null} ? 'hap hap-acik' : 'hap hap-kapali'">
+                <span th:text="${seciliMeslek != null} ? ${seciliMeslek.ad} : 'Tüm Meslekler'">Bilgisayar Mühendisi</span>
+                <svg th:replace="~{uygulama/parcalar :: simge('expand_more', 'text-[18px]')}"></svg>
+            </button>
+            <div class="flex items-center gap-2">
+                <a th:href="@{/arama(sekme='populer',q=${q},meslekId=${meslekParametresi})}"
+                   th:class="${sekme == 'populer'} ? 'hap hap-acik' : 'hap hap-kapali'">Popüler</a>
+                <a th:href="@{/arama(sekme='kisiler',q=${q},meslekId=${meslekParametresi})}"
+                   th:class="${sekme == 'kisiler'} ? 'hap hap-acik' : 'hap hap-kapali'">Kişiler</a>
+            </div>
+        </div>
+
+        <th:block th:if="${sekme == 'populer'}">
+            <div th:if="${!#lists.isEmpty(gunlukler.icerik)}" class="divide-y divide-light-outline-variant">
+                <th:block th:replace="~{uygulama/parcalar :: aramaListesi}"></th:block>
+            </div>
+            <p th:if="${#lists.isEmpty(gunlukler.icerik)}" class="py-10 text-center text-body-md text-light-on-surface-variant">Aramanla eşleşen günlük bulunamadı.</p>
+        </th:block>
+        <th:block th:if="${sekme == 'kisiler'}">
+            <div th:if="${!#lists.isEmpty(kisiler.icerik)}" class="flex flex-col gap-3">
+                <th:block th:replace="~{uygulama/parcalar :: kisiListesi}"></th:block>
+            </div>
+            <p th:if="${#lists.isEmpty(kisiler.icerik)}" class="py-10 text-center text-body-md text-light-on-surface-variant">Aramanla eşleşen kişi bulunamadı.</p>
+        </th:block>
+        </div>
+    </main>
+
+    <aside th:replace="~{uygulama/parcalar :: sagSutun(null, null)}"></aside>
+</div>
+<div th:replace="~{uygulama/parcalar :: meslekPenceresi('filtre', ${seciliMeslek?.id})}"></div>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>

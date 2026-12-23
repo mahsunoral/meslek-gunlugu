@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas('Akış')}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen">
+<header th:replace="~{uygulama/parcalar :: mobilUst}"></header>
+<div class="sayfa min-h-screen">
+    <th:block th:replace="~{uygulama/parcalar :: kenar('akis')}"></th:block>
+
+    <main class="flex-1 min-w-0 max-w-3xl xl:max-w-[960px] md:border-r border-light-outline-variant">
+        <header class="sayfa-basligi">
+            <h1>Akış</h1>
+            <div class="flex items-center gap-2">
+                <a th:href="@{/(sekme='tumu')}"
+                   th:class="${sekme == 'tumu'} ? 'hap hap-acik' : 'hap hap-kapali'">Tümü</a>
+                <a th:href="@{/(sekme='takip')}"
+                   th:class="${sekme == 'takip'} ? 'hap hap-acik' : 'hap hap-kapali'">Takip Edilenler</a>
+            </div>
+        </header>
+
+        <div th:if="${!#lists.isEmpty(gunlukler.icerik)}" class="divide-y divide-light-outline-variant">
+            <th:block th:replace="~{uygulama/parcalar :: gunlukListesi}"></th:block>
+        </div>
+
+        <th:block th:if="${#lists.isEmpty(gunlukler.icerik)}">
+            <th:block th:if="${sekme == 'takip'}"><div th:replace="~{uygulama/parcalar :: bosDurum('person', 'Takip ettiğin kimse henüz yazmadı', 'Keşfet sayfasından meslektaşlarını bulup takip edebilirsin; günlükleri burada görünür.', 'Keşfet', '/arama', false, '')}"></div></th:block>
+            <th:block th:unless="${sekme == 'takip'}"><div th:replace="~{uygulama/parcalar :: bosDurum('edit_note', 'Henüz günlük paylaşılmadı', 'Mesleğinde bugün neler yaşadığını yazarak ilk günlüğü sen paylaşabilirsin.', 'Günlük Yaz', '/gunluk/yeni', false, '')}"></div></th:block>
+        </th:block>
+    </main>
+
+    <aside th:replace="~{uygulama/parcalar :: sagSutun(${'/?sekme=' + sekme}, null)}"></aside>
+</div>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>

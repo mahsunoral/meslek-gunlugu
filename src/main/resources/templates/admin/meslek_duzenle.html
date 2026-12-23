@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Meslek Günlüğü - Meslek Düzenle</title>
+</head>
+
+<body>
+
+    <a class="geri" th:href="@{/admin/meslek/ekle}">← Meslekler</a>
+
+    <h1>Meslek Düzenle</h1>
+
+    <p class="hata" th:if="${hata}" th:text="${hata}"></p>
+
+    <form th:action="@{/admin/meslek/duzenle/{id}(id=${meslek.id})}" th:object="${meslek}" method="post">
+
+        <label for="ad">Meslek adı</label>
+        <input type="text" id="ad" th:field="*{ad}" maxlength="80" required>
+
+        <button type="submit">Güncelle</button>
+
+    </form>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #FAF8F5;
+            margin: 0;
+            padding: 40px 20px;
+            color: #1F2420;
+        }
+
+        h1 {
+            color: #616A57;
+            text-align: center;
+        }
+
+        .geri {
+            color: #616A57;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        form {
+            max-width: 400px;
+            margin: 20px auto;
+            background-color: white;
+            border: 1px solid #E0DDD5;
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid #E0DDD5;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 12px;
+            background-color: #616A57;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .hata {
+            max-width: 424px;
+            margin: 10px auto;
+            background-color: #FDECEA;
+            color: #B3261E;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+    </style>
+
+</body>
+
+</html>

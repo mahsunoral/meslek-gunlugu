@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{uygulama/parcalar :: bas('Giriş Yap')}"></head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen grid grid-cols-1 lg:grid-cols-2 lg:items-start">
+  <div class="hidden lg:flex lg:sticky lg:top-0 lg:h-screen bg-primary text-on-primary p-12 flex-col justify-center relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:20px_20px]"></div>
+    <div class="flex flex-col gap-6 max-w-lg relative z-10 my-auto py-8">
+      <div class="flex flex-col gap-3">
+        <h1 class="font-headline text-headline-lg leading-tight">Her meslekten gerçek deneyimler, günlük notlar.</h1>
+      </div>
+      <div class="grid grid-cols-1 gap-3">
+        <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+          </div>
+          <div>
+            <h3 class="font-headline text-label-lg">Günlük Saha Notları</h3>
+            <p class="text-body-sm text-white/80">Mesleki deneyimlerini, çizimlerini ve günün özetini paylaş.</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          </div>
+          <div>
+            <h3 class="font-headline text-label-lg">Mesleğe Göre Keşfet</h3>
+            <p class="text-body-sm text-white/80">Kendi alanından veya farklı mesleklerden uzmanları takip et.</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>
+          </div>
+          <div>
+            <h3 class="font-headline text-label-lg">Kişisel Taslak ve Arşiv</h3>
+            <p class="text-body-sm text-white/80">Yarım kalan notlarını taslakta tut, takdir ettiklerini gizlice kaydet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="min-h-screen flex items-center justify-center p-6 md:p-10">
+    <div class="w-full max-w-md flex flex-col gap-6 lg:min-h-[700px]" data-giris-sayfasi th:attr="data-kayit-sekmesi=${kayitSekmesi == true}">
+      <div class="flex justify-center"><a th:replace="~{uygulama/parcalar :: logo}"></a></div>
+      <div class="text-center">
+        <h2 class="font-headline text-headline-md-mobile">Hoş Geldin</h2>
+        <p class="text-body-md text-light-on-surface-variant">Hesabına giriş yap veya yeni bir günlük hesabı oluştur.</p>
+      </div>
+      <div class="grid grid-cols-2 p-1 rounded-2xl bg-light-surface-container-low border border-light-outline-variant" role="tablist">
+        <button type="button" data-sekme-dugme="giris" role="tab" class="py-2.5 rounded-xl text-label-lg bg-primary text-on-primary">Giriş Yap</button>
+        <button type="button" data-sekme-dugme="kayit" role="tab" class="py-2.5 rounded-xl text-label-lg text-light-on-surface-variant">Kayıt Ol</button>
+      </div>
+
+      <p th:if="${hata != null}" class="px-4 py-3 rounded-xl bg-error/10 border border-error/30 text-body-sm text-error" data-form-hata th:text="${hata}">Hata</p>
+      <p th:if="${bilgi != null and hata == null}" class="px-4 py-3 rounded-xl bg-primary/10 border border-primary/20 text-body-sm text-primary" th:text="${bilgi}">Bilgi</p>
+
+      <form th:action="@{/giris}" method="post" class="flex flex-col gap-4" data-form="giris">
+        <div class="flex flex-col gap-1">
+          <label for="kimlik" class="text-label-sm text-light-on-surface-variant">E-posta veya Kullanıcı Adı</label>
+          <input type="text" id="kimlik" name="kimlik" placeholder="ornek@meslekgunlugu.com" required autocomplete="username" class="w-full px-4 py-3 rounded-xl bg-light-surface-container-low border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+        </div>
+        <div class="flex flex-col gap-1">
+          <div class="flex justify-between"><label for="sifre" class="text-label-sm text-light-on-surface-variant">Şifre</label><a th:href="@{/sifre-sifirlama}" class="text-label-sm text-primary">Şifremi unuttum</a></div>
+          <input type="password" id="sifre" name="sifre" placeholder="••••••••" required autocomplete="current-password" class="w-full px-4 py-3 rounded-xl bg-light-surface-container-low border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+        </div>
+        <button type="submit" class="mt-2 w-full py-3.5 rounded-xl bg-primary text-on-primary font-headline text-label-lg hover:opacity-90">Giriş Yap</button>
+      </form>
+
+      <form th:action="@{/kayit}" th:object="${kayit}" method="post" class="hidden flex-col gap-4" data-form="kayit">
+        <div class="flex flex-col gap-1">
+          <label for="adSoyad" class="text-label-sm text-light-on-surface-variant">Ad Soyad</label>
+          <input type="text" id="adSoyad" th:field="*{adSoyad}" placeholder="Ahmet Yılmaz" required maxlength="80" autocomplete="name" class="w-full px-4 py-3 rounded-xl bg-light-surface-container-low border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="kullaniciAdi" class="text-label-sm text-light-on-surface-variant">Kullanıcı Adı</label>
+          <input type="text" id="kullaniciAdi" th:field="*{kullaniciAdi}" placeholder="ahmetyilmaz" required maxlength="30" autocomplete="username" class="w-full px-4 py-3 rounded-xl bg-light-surface-container-low border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="email" class="text-label-sm text-light-on-surface-variant">E-posta</label>
+          <input type="email" id="email" th:field="*{email}" placeholder="ornek@meslekgunlugu.com" required maxlength="120" autocomplete="email" class="w-full px-4 py-3 rounded-xl bg-light-surface-container-low border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="kayitSifre" class="text-label-sm text-light-on-surface-variant">Şifre</label>
+          <input type="password" id="kayitSifre" name="sifre" placeholder="En az 6 karakter" required minlength="6" maxlength="72" autocomplete="new-password" class="w-full px-4 py-3 rounded-xl bg-light-surface-container-low border border-light-outline-variant text-body-md focus:outline-none focus:border-primary">
+        </div>
+        <button type="submit" class="mt-2 w-full py-3.5 rounded-xl bg-primary text-on-primary font-headline text-label-lg hover:opacity-90">Kayıt Ol</button>
+        <p class="text-label-sm text-light-on-surface-variant text-center">Sonraki adımda mesleğini seçeceksin.</p>
+      </form>
+
+      <a th:href="@{/kesfet}" class="text-center text-label-sm text-primary hover:underline">Giriş yapmadan keşfet →</a>
+    </div>
+  </div>
+<th:block th:replace="~{uygulama/parcalar :: son}"></th:block>
+</body>
+</html>

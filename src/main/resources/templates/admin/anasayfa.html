@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Meslek Günlüğü - Yönetim Paneli</title>
+</head>
+
+<body>
+
+    <h1>Meslek Günlüğü Yönetim Paneli</h1>
+
+    <div class="sayaclar">
+
+        <div class="sayac">
+            <span class="sayi" th:text="${kullaniciSayisi}">0</span>
+            <span class="etiket">Kullanıcı</span>
+        </div>
+
+        <div class="sayac">
+            <span class="sayi" th:text="${meslekSayisi}">0</span>
+            <span class="etiket">Meslek</span>
+        </div>
+
+        <div class="sayac">
+            <span class="sayi" th:text="${gunlukSayisi}">0</span>
+            <span class="etiket">Günlük</span>
+        </div>
+
+    </div>
+
+    <div class="menuButonu">
+
+        <a class="buton" th:href="@{/admin/meslek/ekle}">
+            Meslekleri Yönet
+        </a>
+
+        <a class="buton ikincil" th:href="@{/actuator/health}">
+            Sistem Durumu
+        </a>
+
+    </div>
+
+    <form class="cikis" th:action="@{/admin/cikis}" method="post">
+        <button type="submit">Çıkış Yap</button>
+    </form>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #FAF8F5;
+            text-align: center;
+            margin: 0;
+            padding: 50px 20px;
+            color: #1F2420;
+        }
+
+        h1 {
+            color: #616A57;
+        }
+
+        .sayaclar {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .sayac {
+            background-color: white;
+            border: 1px solid #E0DDD5;
+            border-radius: 12px;
+            padding: 20px 0;
+            width: 140px;
+        }
+
+        .sayi {
+            display: block;
+            font-size: 28px;
+            font-weight: bold;
+            color: #616A57;
+        }
+
+        .etiket {
+            font-size: 14px;
+            color: #5E665B;
+        }
+
+        .menuButonu {
+            display: grid;
+            grid-template-columns: repeat(2, 220px);
+            justify-content: center;
+            gap: 20px;
+            margin-top: 35px;
+        }
+
+        .buton {
+            background-color: #616A57;
+            color: white;
+            text-decoration: none;
+            padding: 16px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .buton.ikincil {
+            background-color: #C06C4C;
+        }
+
+        .cikis {
+            margin-top: 40px;
+        }
+
+        .cikis button {
+            background: none;
+            border: 1px solid #E0DDD5;
+            border-radius: 8px;
+            padding: 10px 20px;
+            color: #5E665B;
+            cursor: pointer;
+        }
+    </style>
+
+</body>
+
+</html>
