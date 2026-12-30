@@ -3,6 +3,9 @@ name: Yayınla
 on:
   push:
     branches: [main]
+    paths:
+      - "meslekgunlugubackend/**"
+      - ".github/**"
 
 permissions:
   contents: read
@@ -10,6 +13,9 @@ permissions:
 jobs:
   yayinla:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: meslekgunlugubackend
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -18,7 +24,7 @@ jobs:
           java-version: '21'
           cache: maven
       - run: mvn -B -DskipTests package
-      - run: cp target/meslekgunlugu-0.0.1-SNAPSHOT.jar uygulama.jar
+      - run: cp target/meslekgunlugu-0.0.1-SNAPSHOT.jar ../uygulama.jar
       - uses: appleboy/scp-action@v1
         with:
           host: ${{ secrets.EC2_HOST }}
